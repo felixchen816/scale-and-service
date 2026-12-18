@@ -1,0 +1,133 @@
+\section{What does a penalty induce?}\label{sec:incentives}
+
+A hard guarantee gives the price of full compliance. Many agreements instead permit noncompliance at a price. This section asks whether a common financial remedy can make the supplier choose an efficient combination of extra capacity and local disruption. I first study a supplier with full information to isolate the restriction imposed by the contract. Section~\ref{sec:policy} removes that information for two implementable rules.
+
+\subsection{The supplier's problem}
+
+The buyer announces a charge $h>0$ per failing store and $g>0$ per excess unit before orders are realized. A fixed payment can divide expected surplus and is independent of performance. The supplier then observes the whole order and shortage calendar, buys same-day capacity at constant private cost $c>0$, and chooses the allocation. Each missed unit belongs to the store that requested it. Define
+\[
+ e=\sum_t e_t,\quad x_i=\sum_t y_{it},\quad z_i=\pos{x_i-a_i},
+ \quad H=\sum_i\ind\{z_i>0\},\quad R=\sum_i z_i .
+\]
+The risk-neutral supplier minimizes $ce+hH+gR$ subject to \eqref{eq:phys}. The charge applies separately to each store. There are no further reputational costs, participation constraints at the store level or discretionary waivers.
+
+At the aggregate boundary let $E=L-A>0$, where $A=\sum_i a_i$. This is the volume beyond the sum of individual allowances. Under condition~\eqref{eq:slack} it is also the minimum reserve for complete compliance. For any proposed vector of excess losses, dates can restrict which stores can bear them. In this environment the very condition that prices arbitrary groupings also resolves this allocation problem.
+
+\begin{lemma}[Attainable excess losses]\label{lem:simplex}
+Suppose $E=L-A>0$. Condition~\eqref{eq:slack} is necessary and sufficient for every integer vector $z\geq0$ with $\sum_i z_i=E$ to be attainable with $x_i=a_i+z_i$ and no reserve. Under that condition, every vector with $\sum_i z_i\leq E$ can be attained with $e=E-\sum_i z_i$.
+\end{lemma}
+
+The logic is easiest to see by assigning the entire excess to one store. Any set of stores excluding that store must absorb no more forced losses than its allowances permit. Checking every possible recipient therefore checks all proper subsets. Conversely, when every proper subset passes this test, no cut prevents any proposed split of the excess. Appendix~\ref{app:proof} gives the argument using integral flows. The calculation on the M5 calendars additionally verifies each of the 4,760 single-recipient assignments directly.
+
+\begin{prop}[Concentration and reserve]\label{prop:private}
+Under the conditions of Lemma~\ref{lem:simplex}, the minimum private cost is
+\begin{equation}
+ \min\{cE,\ h+gE\}.
+ \label{eq:private}
+\end{equation}
+For $cE<h+gE$ the supplier restores $E$ units. For $cE>h+gE$ the supplier buys no reserve and places all $E$ excess units at one store. At equality both endpoints are optimal. No interior reserve purchase is optimal.
+\end{prop}
+
+\begin{proof}
+For $0\le e<E$, at least one store must fail and $R\ge E-e$. By Lemma~\ref{lem:simplex}, the supplier can attain both bounds simultaneously. The minimum on this branch is $h+gE+(c-g)e$. If $c\le g$, completing the last repair strictly improves on every point of the branch. If $c>g$, the branch is cheapest at zero. Among purchases $e\ge E$, buying exactly $E$ with no breach is cheapest. Strictly positive charges rule out paying for extra breaches or leaving allowances idle in an optimum.
+\end{proof}
+
+For $c>g$ the supplier protects every store when $E<h/(c-g)$ and accepts a concentrated shortfall above that threshold. The fixed fee is cheaper per excess unit as the shortfall grows. This gives a direction of sorting across states. The smallest deficits receive protection first. A buyer concerned about severe local disruptions might want the opposite ordering.
+
+Two qualifications matter. First, with $h=0$ the incentive to concentrate disappears. If $g<c$ the supplier wants to minimize $R$ without buying reserve but is indifferent among efficient splits. At $h=0$ and $g=c$, every assignment with $e+R=E$ minimizes private cost. Favorable tie breaking can then implement an efficient split. Even a small positive fixed charge changes the prediction when the supplier has no other preferences. Second, one common guarantee at the boundary imposes no charge at all. It induces zero reserve for a supplier with positive costs, but does not determine the distribution of misses. Interpreting a pooled agreement as a promise of proportional service would add an assumption.
+
+\subsection{Joint surplus and a contract restriction}
+
+To evaluate a payment I distinguish the supplier's cost from damage to the trading parties. Let $v$ be the common benefit of serving one additional unit, net of any other variable costs. Assume $k=c-v>0$. Otherwise capacity can be worth buying even after the requirement is met. A breach at a store triggers a real fixed disruption cost $b\ge0$. Each excess unit adds $w>0$ and each pair of excess units at that store adds $d>0$. The pair term captures the possibility that the second missed case is harder to replace than the first. Supply disruptions can affect both current and future demand \citep{anderson}, but the functional form here is a sensitivity assumption. No parameter is fitted to the sales data.
+
+After dropping constants, the joint cost to buyer and supplier is
+\begin{equation}
+ W=ke+bH+wR+d\sum_i\binom{z_i}{2}.
+ \label{eq:joint}
+\end{equation}
+Charges $hH+gR$ cancel because one party receives what the other pays. Joint surplus here excludes consumer spillovers and any distributional weights. At fixed $e\le E$ a plan with $R>E-e$ is dominated. Reduce some positive excesses to reach $E-e$ and use Lemma~\ref{lem:simplex} to implement the resulting vector. Thus an efficient plan divides $E$ units between reserve and store-level excesses.
+
+Normalize by $d$ and let $u=(k-w)/d$, $\beta=b/d$. Relative to restoring every unit, assigning $m\ge1$ excesses to one previously protected store saves
+\begin{equation}
+ f(m)=um-\beta-\binom{m}{2}.
+ \label{eq:gain}
+\end{equation}
+For $E\le n$, define $V(0)=0$ and
+\begin{equation}
+ V(j)=\max\left\{ V(j-1),\ \max_{1\le m\le j}\{f(m)+V(j-m)\}\right\}.
+ \label{eq:dp}
+\end{equation}
+The first option restores one unit. The second assigns $m$ units to one store and optimizes the remainder. There are at least as many stores as excess units, so a new store is always available. The recurrence gives the exact maximum saving in units of $d$. In particular, full protection is efficient if and only if
+\begin{equation}
+ u\le\min_{1\le m\le E}\left\{\frac{\beta}{m}+\frac{m-1}{2}\right\}.
+ \label{eq:efficient}
+\end{equation}
+This threshold makes explicit what a buyer would need to know about disruption costs before procuring another shift.
+
+\begin{prop}[Efficient implementation with simple charges]\label{prop:gap}
+Suppose $2\le E\le n$ and condition~\eqref{eq:slack} holds. There exists a positive fixed fee and a constant positive unit charge implementing a joint-cost minimum in that state if and only if either
+\begin{align}
+ & u\le\min_{1\le m\le E}\left\{\beta/m+(m-1)/2\right\},\quad\text{or}\nonumber\\
+ & \beta\ge\fl{E^2/4}\quad\text{and}\quad u\ge E-1 .
+ \label{eq:iff}
+\end{align}
+\end{prop}
+
+\begin{proof}
+By Proposition~\ref{prop:private} only the two endpoints can be induced. Either can be made strictly preferable by choosing charges on the appropriate side of $cE=h+gE$. The first condition is exactly \eqref{eq:efficient}.
+
+If it fails, concentration of all $E$ units must be efficient for implementation. Splitting them into groups of sizes $\fl{E/2}$ and $\lceil E/2\rceil$ eliminates $\fl{E^2/4}$ pairs at the cost of one additional disruption. Repairing a single unit instead changes the gain by $f(E-1)-f(E)=E-1-u$. Neither deviation can improve on concentration, giving the two necessary inequalities in the second line.
+
+Conversely, merging any two breached groups of sizes $r$ and $s$ changes the normalized gain by $\beta-rs\ge\beta-\fl{E^2/4}\ge0$. After repeated mergers there is at most one affected store. Since $u\ge E-1$, $f(m)$ is nondecreasing from $m=1$ through $E$. Concentration is therefore best among positive shortfalls, and some positive shortfall beats full protection when the first condition fails.
+\end{proof}
+
+The result concerns the shape of the transfer. With verifiable account-level quantities and unrestricted transfers, charging the supplier $(c/k)[bH+wR+d\sum_i\binom{z_i}{2}]$ makes its objective proportional to joint cost. A fixed payment can then allocate gains subject to participation. This implementation requires knowledge of the cost ratios and enforcement of a nonlinear tariff. It gives a benchmark against which to value richer records or more detailed contracting.
+
+\subsection{How costly is the restriction?}
+
+With a separate choice of positive fees in each state, the buyer can obtain at best $V^S(E)=\max\{0,f(E)\}$. With a single pair of fees across states and constant $c$, the buyer can choose a cutoff $j$ and obtain $f(E)$ only for $E>j$. Any integer cutoff can be implemented by placing $h/(c-g)$ between two integers. At a tie, choosing the better endpoint for that state is equivalent to moving the cutoff. The following comparison gives common terms their best possible performance on the realized distribution of states. It is an in-sample upper bound on what a buyer could gain from choosing the cutoff without knowing that distribution.
+
+\begin{table}[htbp]\centering
+\caption{Who should absorb the residual shortage? A normalized example}
+\label{tab:states}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+Excess $E$ & Frequency & Concentrated $f(E)$ & Best simple $V^S(E)$ & Efficient $V(E)$\\
+\midrule
+2 &9 &1&1&1\\
+3 &76 &1&1&1\\
+4 &159 &0&0&2\\
+5 &176 &$-2$&0&2\\
+6 &50 &$-5$&0&3\\
+7 &6 &$-9$&0&3\\
+\midrule
+Weighted total &476 &$-571$&85&923\\
+\bottomrule
+\end{tabular*}
+\notes{Savings relative to restoring all $E$ excess units, expressed in units of the pair cost $d$. State frequencies come from the 476 retail comparisons. The example uses $u=\beta=2$. State-specific simple fees may depend on $E$. The best single positive fee pair yields zero savings by inducing full protection throughout.}
+\end{table}
+
+At $u=\beta=2$, the two conditions in \eqref{eq:iff} both fail for $E\ge4$ in the sample. This excludes efficient implementation in 391 of the 476 comparisons. One excess unit saves nothing and two or three at the same store save one. Four at one store save nothing, whereas two each at two stores save two. The efficient action at $E=5$ can be either two pairs with one repair or a pair and a triple. An offer that merely changes the relative weight on fixed and unit charges cannot induce either allocation.
+
+Summing Table~\ref{tab:states}, the best uniform terms induce full protection. State-dependent simple terms recover 85 of the 923 available units of surplus. The other 838 are lost because a simple payment cannot reward an interior distribution. This decomposition depends on the specified costs. The market value of a more detailed contract is bounded by the associated gain times $d$, less implementation costs. Nothing in the data converts $d$ into dollars.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[econ,xmin=0.95,xmax=4.05,ymin=-.3,ymax=12,xtick={1,1.5,2,2.5,3,3.5,4},
+xlabel={Net value of avoiding one reserve purchase, $u=(k-w)/d$},
+ylabel={Gain per comparison in units of $d$}]
+\addplot[navy,very thick,mark=*,mark size=1.6pt] table[x=u,y=full]{frontier.dat};
+\addlegendentry{Efficient}
+\addplot[teal,thick,mark=square,mark size=3pt] table[x=u,y=state]{frontier.dat};
+\addlegendentry{State-specific fees}
+\addplot[rust,thick,dashed,mark=triangle*,mark size=1.6pt] table[x=u,y=uniform]{frontier.dat};
+\addlegendentry{Common fees}
+\end{axis}
+\end{tikzpicture}
+\caption{The surplus available from changing the shape of the payment}
+\label{fig:frontier}
+\notes{Each marker uses the same empirical frequency of $E$. The fixed disruption parameter is $\beta=2$. Lines connect grid values. The two restricted regimes differ by only $12/476$ at $u=3$ and coincide at $u=3.5$ and $4$. All regimes are compared with purchasing $E$ reserve units in each state.}
+\end{figure}
+
+Figure~\ref{fig:frontier} shows when the example ceases to be informative. For $\beta=2$ and $u\le1.5$, complete protection is efficient on this support. At $u=3.5$, common and state-specific simple charges perform equally well because concentrating all shortfalls is at least as attractive as restoring every unit in each state. Dispersion still has value. Appendix~\ref{app:sensitivity} varies the fixed cost as well. If the pair cost instead vanishes, a positive fixed disruption cost favors concentration for a given total. A recommendation to spread losses must come from evidence about local damage.

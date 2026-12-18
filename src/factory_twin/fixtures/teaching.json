@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "Press line",
+  "minutes": 30,
+  "machines": [
+    {"name": "Cutter", "process_time": 1},
+    {"name": "Press", "process_time": 3},
+    {"name": "Inspection", "process_time": 2}
+  ],
+  "orders": [
+    {"id": "PO-1042", "quantity": 3, "release": 0, "promise": 15, "pack": 0, "services": ["Standard", "Express"]}
+  ],
+  "services": [
+    {"id": "Standard", "pickups": [10, 20], "transit": 5, "cents": 4000},
+    {"id": "Express", "pickups": [13], "transit": 2, "cents": 10000}
+  ],
+  "changes": [
+    {"station": "Press", "kind": "parallel", "value": 2, "cents": 3500}
+  ]
+}

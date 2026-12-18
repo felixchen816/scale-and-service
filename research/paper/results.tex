@@ -1,0 +1,193 @@
+\clearpage
+\section{Applying the Models to Recorded Retail Sales}
+\subsection{Data collection and processing}
+
+We used the first release of Smith's \emph{Retail Transactions and Stocks Data} \cite{data}, a stratified sample covering 40 stores and 2,326 products. We selected the stores from February 1--28, 2026 and used March 1--28 for the main experiment. Each period contains exactly four of each weekday. We added gross units sold where the return indicator was zero. One row can summarize several transactions, so multiplying its quantity by the transaction count would count sales twice.
+
+\begin{center}
+\captionof{table}{Sales and reporting coverage before imposing any shortage.}
+\small
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Observation&February 1--28&March 1--28\\
+\midrule
+All recorded gross units &10,899&11,807\\
+Store-days with any positive sale &1,071&1,102\\
+Store-days with rows but no positive sale&2&3\\
+Store-days with no records &47&15\\
+Units of the ten leading February products&1,106&612\\
+Positive store-product-days for those ten&817&553\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+As a second test, we ranked products by total February volume, breaking ties by product code. We kept the first ten products unchanged in March. The sample contains $40\times10\times56=22{,}400$ observations after completing the grid with zeros for absent sales. These ten products accounted for 10.15\% of February volume and only 5.18\% of March volume. Selecting March's best sellers instead would conceal the change. The main test uses \emph{all} products in the release and counts each unit once.
+
+A recorded sale is one request for a hypothetical processing slot. Sales are constrained by availability and may include substitution \cite{conlon}. The observed records do not reveal what shoppers wanted when an item was unavailable. A missing row contributes zero recorded volume, which may reflect a closure or an incomplete feed. We investigate these cases separately.
+
+\subsection{Introducing a controlled shortage}
+To compare assignments we need the same shortfall in every run. Let $B_t=\sum_{u\le t}D_u$ and $B_0=0$. On day $t$ we impose
+\begin{equation}
+ L_t=\lfloor pB_t\rfloor-\lfloor pB_{t-1}\rfloor .
+ \label{eq:loss}
+\end{equation}
+The differences telescope, so $L=\lfloor0.02(11{,}807)\rfloor=236$. The chain's unassisted fill is $11{,}571/11{,}807=98.0012\%$. We selected this near-boundary case deliberately. It isolates the consequence of allocating a fixed shortage. No stockout or service percentage in the following experiment is a historical estimate. The March separation prevents using March to select the ten products. We do not forecast the aggregate volume or claim that this is a prospective field trial.
+
+\clearpage
+\subsection{Which stores receive less?}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=16.5cm,height=7.6cm,xmin=55,xmax=815,ymin=95.8,ymax=100.38,
+axis lines=left,axis line style={ink!65},tick label style={font=\small},tick align=outside,
+ytick={96,97,98,99,100},xtick={100,200,300,400,500,600,700,800},
+xlabel={Recorded March units per store},ylabel={Simulated store fill (\%)},
+ymajorgrids=true,grid style={black!10},legend columns=2,
+legend style={draw=none,font=\small,at={(0.5,1.015)},anchor=south,column sep=10pt}]
+\addplot[only marks,mark=*,mark size=2.3pt,draw=rust,fill=rust!75] table[x=units,y=daily]{outlets.dat};
+\addlegendentry{Daily proportion}
+\addplot[only marks,mark=triangle*,mark size=2.7pt,draw=sea,fill=sea] table[x=units,y=carry]{outlets.dat};
+\addlegendentry{Carry forward}
+\draw[ink,thin,dashed] (axis cs:55,98)--(axis cs:815,98);
+\node[anchor=west,ink,font=\small] at (axis cs:635,98.38) {98\% target};
+\node[anchor=west,rust,font=\small] at (axis cs:537,96.2) {Store 1006};
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{Both rules lose exactly 236 units. Daily rounding concentrates the losses at larger stores. The second rule gives up some of the small stores' perfect scores. Markers can overlap.}
+\label{fig:stores}
+\end{center}
+
+Store 1006 requested 527 units. It could lose $\lfloor527/50\rfloor=10$ and still pass. Under daily allocation it lost 20. When we carried previous losses forward it lost 11. Both outcomes count as one failure, even though its shortfall beyond the allowance fell from ten units to one.
+
+\begin{center}
+\captionof{table}{March results by store volume. Each group consists of ten stores.}
+\small
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Daily proportion}&\multicolumn{3}{c}{Carry forward}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Store volume & Requests & Lost & Failed & $R$ & Lost & Failed & $R$ \\
+\midrule
+95--195&1,604&2&0&0&33&7&7\\
+202--263&2,444&26&0&0&48&3&3\\
+267--348&2,996&57&4&13&59&4&4\\
+354--778&4,763&151&10&62&96&7&7\\
+\midrule
+Total&11,807&236&14&75&236&21&21\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The ten largest stores account for 40.3\% of all units and 64.0\% of daily-rule losses. Small daily requests often have a fractional delivery close to one and receive the last available whole unit. A store requesting one unit when 98\% can be served has a delivery remainder of 0.98. A store requesting twenty has a remainder of 0.60. Repeating the rounding each day can repeatedly favor the former. Carrying the history forward shifts some losses back to those stores.
+
+\clearpage
+\subsection{What would a different service promise cost?}
+\begin{center}
+\captionof{table}{Service outcomes in the March replay. The last rule calls extra capacity before dispatch.}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Rule & Extra & Chain \% & Any loss & Below 98\% & Worst \% & Lowest four \% & $R$\\
+\midrule
+Daily proportion &0&98.001&31&14&96.205&96.426&75\\
+Carry forward &0&98.001&40&21&97.802&97.839&21\\
+Protect each day &23&98.196&40&0&98.020&98.027&0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The 54-unit difference between 75 and 21 equals the unused allowance under daily proportion, by (\ref{eq:repair}). The carry-forward rule exhausts every store's allowance, with 21 stores exactly one unit beyond it. This is how the rule can reduce the depth of the shortfalls while increasing their count. All 40 protected stores experience at least one miss. A promise of 98\% is quite different from a promise to ship every unit.
+
+Following the fee structures in \cite{chen}, suppose a contract charges $h$ for each store below the target and $g$ for each unit beyond the store's allowance. With the same loss volume, the change in penalties from daily proportion to carry forward is $7h-54g$. For $g>0$ the second rule is preferable if $h/g<54/7\approx7.71$. This comparison keeps all other costs equal. $R$ is a measure of shortfall depth here, so no additional correction expense is added to the penalty.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=16cm,height=6.05cm,xmin=1,xmax=28,ymin=6,ymax=26,
+axis lines=left,axis line style={ink!65},tick label style={font=\small},
+ytick={10,15,20,23},xtick={1,5,10,15,20,25,28},ymajorgrids=true,grid style={black!10},
+xlabel={March dispatch day},ylabel={Extra units},legend columns=2,
+legend style={draw=none,font=\small,at={(0.5,1.01)},anchor=south,column sep=9pt}]
+\addplot[mark=*,mark size=1.65pt,sea,thick] table[x=day,y=gap]{prefix.dat};
+\addlegendentry{Gap if the period ends today}
+\addplot[const plot,rust,very thick,dashed] table[x=day,y=minimum]{prefix.dat};
+\addlegendentry{Largest gap so far}
+\node[anchor=west,font=\small,ink] at (axis cs:5.25,24.4){Day 5};
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{At each date we subtract the stores' cumulative allowances from planned losses. The running maximum is a lower bound on reserve already needed for cumulative service.}
+\end{center}
+
+Through March 5 there are 1,907 units, 38 planned losses and only 15 losses the stores can absorb. Thus 23 additional units are necessary. The protected rule supplies $9,5,3,4,2$ on the first five days and zero thereafter. This attains the lower bound. On day one no store reaches 50 units. All nine planned misses must be supplied, which proves that nine is also the least daily capacity.
+
+\clearpage
+\section{Sensitivity Analysis}
+\subsection{Changing the timing of the guarantee}
+
+\begin{center}
+\captionof{table}{Minimum total reserve $E$ and daily capacity $K$ under two contracts.}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & &\multicolumn{2}{c}{End only}&\multicolumn{2}{c}{Cumulative}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Scenario &Units& Planned losses&$E$&$K$&$E$&$K$\\
+\midrule
+March, all products &11,807&236&21&1&23&9\\
+All losses on March 28 &11,807&236&22&22&22&22\\
+Four separate weeks, same losses&11,807&236&78&3&93&9\\
+February, all products&10,899&217&19&1&22&4\\
+30 continuously active stores &9,758&195&15&1&18&8\\
+Replace zero days by February medians &11,894&237&19&1&23&9\\
+Ten February products in March&612&12&12&1&12&1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For the original schedule a maximum flow attains the 21-unit lower bound at the end of the period with at most one extra unit a day. The cost of strengthening the promise is $8r+2c$. For example, at an illustrative \$100 per unit of daily capacity for four weeks and \$5 per use, the bills are \$205 and \$1,015. At these prices \$800 of the \$810 difference pays for the peak.
+
+If all losses occur on the last day, the stores request 594 units that day. Store 1348 requests only three, although its four-week volume of 216 permits four losses. No other store has too few requests to use its allowance. Only 214 losses can now be absorbed, and all 22 extra units must be supplied together. Total volume and aggregate shortage alone cannot size a contingency shift.
+
+We then held the entire daily shortage sequence fixed and restarted store accounts each Sunday. End-of-week minima were 19, 17, 21 and 21. Their sum of 78 exceeds 21 because allowances expire each week. The common daily limit is the largest of the four weekly limits. Recomputing the chain allowance separately each week lowers total planned losses to 234 and the sum of end-of-week minima to 76.
+
+\subsection{Reporting gaps and product selection}
+
+We removed the ten stores with at least one zero-volume March day. In this smaller sample, changing the rule still increased the failure count from 11 to 15 and reduced $R$ from 55 to 15. As a different check we replaced each zero day with the store's lower median positive February sale. This raised volume by 87 units and reduced the end-only reserve to 19. Neither check recovers unobserved demand.
+
+For the ten products selected in February, the largest March store total is 35. Every store must receive every unit to meet 98\%. In that setting reallocation alone cannot reduce $R$. This is a practical limit to using one percentage across categories with widely different volumes.
+
+\clearpage
+\input{contracts}
+\clearpage
+\subsection{Scale, threshold and order of dispatches}
+
+\begin{center}
+\captionof{table}{Changing one assumption at a time. Volume multiples preserve each store's share.}
+\small
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Stores failing}&\multicolumn{2}{c}{Units beyond allowance}&\multicolumn{2}{c}{Cumulative}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Target&Volume&Daily&Carry&Daily&Carry&$E$&$K$\\
+\midrule
+90\%&$1\times$&21&19&43&19&23&23\\
+95\%&$1\times$&21&19&55&19&24&19\\
+97\%&$1\times$&16&20&65&20&23&12\\
+98\%&$1\times$&14&21&75&21&23&9\\
+99\%&$1\times$&9&23&59&23&25&4\\
+\midrule
+98\%&$2\times$&17&20&64&20&22&15\\
+98\%&$5\times$&21&19&43&19&23&23\\
+98\%&$10\times$&19&18&37&18&18&18\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+When we change $q$, we also change the shortage in (\ref{eq:loss}) to stay at the chain boundary. A lower peak at 99\% does not mean a higher service target is easier at fixed supply. We are planning fewer misses. Holding $q$ at 98\% and multiplying each daily quantity by ten reduces the end-only reserve from 21 to 18, or from 1.78 to 0.15 units per thousand requests. The cumulative daily peak nevertheless doubles. The count reversal disappears at five times the volume. There is an arithmetic connection between rows. Five times the volume at 98\% gives the same loss allowances as the original volume at 90\%. In this sample all three rules give identical loss assignments in those two rows.
+
+We rotated the 28 dates to give each day a turn as day one, preserving all stores' daily quantities and recalculating (\ref{eq:loss}). In all 28 rotations daily proportion yielded 13--15 failures and $R$ of 74--76. Carry forward yielded 21 failures and $R=21$. Cumulative reserve ranged from 21 to 25, with daily limits from 5 to 15. Reversing the original store-code tie order gave 12 failures and $R=72$ under daily proportion. Rotations reuse the same data and cannot be treated as 28 independent samples.
+
+\subsection{A counterexample to the online rule}
+The protected rule matched minimum total in 27 rotations, minimum peak in 26 and both in 25. Starting March 9, it used 23 extra units where 22 would suffice. Starting March 17 or 26, the total was optimal but the peak exceeded the minimum by one unit. To see how such a gap can arise, consider four days of requests for stores A, B and C in ascending code order,
+\[
+ (26,26,52),\quad (26,26,26),\quad (0,0,52),\quad (0,26,0).
+\]
+At 98\% the scheduled losses are $(2,1,1,1)$. On day one only C can absorb a loss, so we must cover one. On day two A and B have both reached 52 units. A tie assigns the loss to B. Day three uses C's second allowance. B alone appears on day four and cannot take another loss. We buy a second unit. Assigning the day-two loss to A instead leaves B's allowance for day four. Only one purchase is then needed. The value of advance information depends on knowing \emph{which} store will next place an order.

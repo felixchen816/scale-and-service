@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{{ app_name }} · Decision memo</title>
+<style>
+@page{size:A4;margin:16mm}
+body{max-width:175mm;margin:auto;font:11pt/1.4 Arial,sans-serif;color:#142f30;overflow-wrap:anywhere}
+h1{font-size:20pt;margin:5mm 0 0} h2{border-top:2px solid #18594e;padding-top:3mm;font-size:13pt}
+table{width:100%;font-size:9pt;border-collapse:collapse;table-layout:fixed}td,th{text-align:right;border-bottom:1px solid #ccc;padding:4px}td:first-child,th:first-child{text-align:left}
+small{font-size:9pt} @media screen{body{padding:1cm}}
+@media print{
+  body{font-size:10pt;line-height:1.26}
+  h1{font-size:17pt} h2{margin:10pt 0 4pt;padding-top:6pt;font-size:12pt}
+  p{margin:6pt 0}
+  td,th{font-size:8.5pt;padding:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  td:first-child,td:nth-child(2){width:18%}
+  th:first-child,th:nth-child(2){width:18%}
+}
+</style></head>
+<body>
+<b>{{ app_name }} &nbsp; / &nbsp; Production and shipping decision</b>
+<p>{{s.name}} · {{s.minutes}} min · {{r.model_version}} · Fictional orders, simulated USD and elapsed minutes</p>
+<h1>{{best.label if best else ('No feasible plan' if s.orders else 'No orders')}}</h1>
+<p>{{r.explanation}} {% if best and other %}Difference vs {{other.id}} · {{r.difference_cents|money}}.{% endif %}
+{% if r.tied_ids|length>1 %}Equal cost · first input wins.{% endif %}</p>
+<h2>{{p.id}} · {{'Best among tested plans' if best else 'Nearest alternative' if s.orders else 'Empty shift'}} · {{p.total_cents|money if p.total_cents is not none else 'unknown total'}}</h2>
+<p>{{p.capacity_cents|money}} capacity + {{p.freight_cents|money}} freight · {{p.on_time}}/{{p.order_count}} on time · {{p.late_minutes|minute}} known late min · {{p.open_orders}} open · {{run.completed}} units complete · {{run.total_wip}} WIP</p>
+<table><thead><tr><th>Order</th><th>Service</th><th>Ready</th><th>Pickup</th><th>Arrival</th><th>Due</th><th>Outcome</th><th>Quote</th></tr></thead>
+<tbody>{% for x in p.shipments %}<tr><td>{{x.id}}</td><td>{{x.service or '—'}}</td><td>{{x.ready|minute}}</td><td>{{x.pickup|minute}}</td><td>{{x.arrival|minute}}</td><td>{{x.promise|minute}}</td><td>{{x.status}}</td><td>{{x.freight_cents|money}}</td></tr>{% endfor %}</tbody></table>
+<h2>Comparison · {{r.plans|length}} tested</h2>
+<p>Unchanged and each separate production option × every eligible service assignment. Minimize cost subject to every promise. Ties follow input order.</p>
+<table><thead><tr><th>Plan</th><th>Line</th><th>Service</th><th>On time</th><th>Open</th><th>Late min</th><th>Total</th></tr></thead><tbody>
+{% for x in r.plans if r.plans|length<=4 or x.id in [p.id,r.baseline_id,r.alternative_id] or x.id in r.nearest_ids %}
+<tr><td>{{x.id}}{{' · Base' if x.id==r.baseline_id}}</td><td>{{r.runs[x.run].label}}</td><td>{{x.freight}}</td><td>{{x.on_time}}/{{x.order_count}}</td><td>{{x.open_orders}}</td><td>{{x.late_minutes|minute}}</td><td>{{x.total_cents|money}}</td></tr>
+{% endfor %}</tbody></table>
+{% if r.plans|length>4 %}<small>Selected rows shown. Results JSON contains the full set.</small>{% endif %}
+<h2>Limits</h2>
+<p>Deterministic FIFO, unlimited buffers. One shipment per order. Pickup equality counts. No shared truck limits, other fees or unmodeled delays. Deliveries are projections, including beyond the production window. Dashes indicate missing values. Use the results JSON for full identifiers.</p>
+<small>Input SHA-256 · {{r.fingerprint}}</small>
+</body></html>

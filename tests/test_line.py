@@ -1,9 +1,6 @@
-import importlib
-import sys
-from pathlib import Path
-
 import pytest
 
+from factory_twin.line import Line
 from factory_twin.machine import Machine
 
 
@@ -14,35 +11,6 @@ class DummyMachine:
         self.speed = capacity
         self.processing_time = 1 / capacity
         self.rate = capacity
-
-
-def _load_line_class():
-    repo_root = Path(__file__).resolve().parents[1]
-    if str(repo_root) not in sys.path:
-        sys.path.insert(0, str(repo_root))
-
-    candidate_modules = []
-    for path in repo_root.rglob("*.py"):
-        if path.name.startswith("test") or path.name.startswith("_"):
-            continue
-        if path.name in {"line.py", "production_line.py", "factory_line.py", "line_factory.py"}:
-            candidate_modules.append(".".join(path.relative_to(repo_root).with_suffix("").parts))
-
-    for module_name in candidate_modules:
-        try:
-            module = importlib.import_module(module_name)
-        except ImportError:
-            continue
-
-        for attr_name in ("Line", "ProductionLine", "FactoryLine"):
-            line_cls = getattr(module, attr_name, None)
-            if line_cls is not None:
-                return line_cls
-
-    raise ImportError("Could not find a Line implementation in the repository")
-
-
-Line = _load_line_class()
 
 
 def _make_line(*machines):

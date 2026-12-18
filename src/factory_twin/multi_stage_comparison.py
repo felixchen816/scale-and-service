@@ -1,19 +1,17 @@
-"""Multi-stage scenario comparison tools for production line configurations."""
+"""Factory-only comparisons against a declared or first baseline."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Sequence
 
-from factory_twin.line import ProductionLine
-from factory_twin.line_analysis import (
-    explain_queue_bottleneck,
-    find_queue_bottleneck,
-    recommend_line_action,
-)
 from factory_twin.improvement_plan import (
     build_improvement_options,
     choose_best_improvement,
+    input_diff,
+    operating_inputs,
     rank_improvement_options,
 )
+from factory_twin.line import ProductionLine
+from factory_twin.line_analysis import explain_queue_bottleneck, find_queue_bottleneck
 from factory_twin.multi_stage import simulate_production_line
 
 
@@ -30,121 +28,105 @@ class MultiStageScenario:
     improvement_values: dict = field(default_factory=dict)
 
 
-def compare_multi_stage_scenarios(
-    scenarios: Sequence[MultiStageScenario],
-):
-    """Simulate multiple multi-stage production line scenarios and return comparison metrics.
+FREMONT_SOURCE = (
+    "https://ir.tesla.com/_flysystem/s3/sec/000162828025002993/tsla-20250129-gen.pdf#page=11"
+)
+FREMONT_NOTE = (
+    "Calibration to a published capacity assumption. Tesla’s Q4 2024 update "
+    "(29 January 2025) lists California Model 3/Y installed capacity above "
+    "550,000 vehicles per year. The example uses 550,000 to set demand. "
+    "Station timings and disruptions are synthetic. No internal operating data "
+    "or independent predictive validation is involved."
+)
 
-    Args:
-        scenarios: List of MultiStageScenario instances to run.
 
-    Returns:
-        List of result dictionaries containing performance metrics for each scenario.
-    """
+def _inputs(scenario):
+    return operating_inputs(
+        scenario.line, scenario.minutes, scenario.arrival_rate, scenario.arrival_schedule
+    )
+
+
+def _comparison(diff):
+    if not diff:
+        return True, "Baseline inputs"
+    if len(diff) == 1:
+        field, change = next(iter(diff.items()))
+        if (
+            field.endswith(".process_time")
+            and change["after"] < change["before"]
+            or field.endswith(".parallel_units")
+            and change["after"] > change["before"]
+        ):
+            return True, f"Matched intervention on {field}"
+    return False, "Experiment only. Changed " + ", ".join(diff)
+
+
+def compare_multi_stage_scenarios(scenarios: Sequence[MultiStageScenario]):
+    """Every scenario has its own local trials. Only matched rows compete overall."""
+    if not scenarios:
+        return []
+    baseline = next((s for s in scenarios if s.name.lower() == "baseline"), scenarios[0])
+    reference = _inputs(baseline)
     rows = []
     for scenario in scenarios:
+        inputs = _inputs(scenario)
+        diff = input_diff(reference, inputs)
+        matched, reason = _comparison(diff)
         metrics = simulate_production_line(
-            scenario.line,
-            scenario.minutes,
-            scenario.arrival_rate,
-            scenario.arrival_schedule,
+            scenario.line, scenario.minutes, scenario.arrival_rate, scenario.arrival_schedule
         )
-
-        final_queues = metrics.get("final_queue_lengths", {})
-        max_queues = metrics["max_queue_lengths"]
-        queue_bottleneck = find_queue_bottleneck(final_queues)
-        explanation = explain_queue_bottleneck(final_queues)
-        recommendation = recommend_line_action(final_queues)
-        improvement_options = build_improvement_options(
+        final_queues = metrics["final_queue_lengths"]
+        options = build_improvement_options(
             scenario.line,
             metrics,
             scenario.minutes,
             scenario.arrival_rate,
             scenario.improvement_costs,
             scenario.improvement_values,
+            scenario.arrival_schedule,
         )
-        ranked_improvement_options = rank_improvement_options(
-            improvement_options
-        )
-        best_improvement = choose_best_improvement(ranked_improvement_options)
-
+        ranked = rank_improvement_options(options)
+        best = choose_best_improvement(ranked)
         completed = metrics["completed"]
         arrivals = metrics["arrivals"]
-        total_wip = sum(final_queues.values())
-        largest_final_queue = _largest_queue(final_queues)
-        largest_max_queue = _largest_queue(max_queues)
-
+        queue_station = find_queue_bottleneck(final_queues)
+        chart_station = (
+            queue_station
+            if queue_station != "none"
+            else max(metrics["max_queue_lengths"], key=metrics["max_queue_lengths"].get)
+        )
         row = {
+            **metrics,
             "scenario": scenario.name,
-            "completed": completed,
-            "arrivals": arrivals,
-            "throughput_per_hour": metrics["throughput_per_hour"],
-            "bottleneck_machine": metrics["bottleneck_machine"],
-            "line_capacity_per_hour": metrics["line_capacity_per_hour"],
-            "final_queue_lengths": final_queues,
-            "max_queue_lengths": max_queues,
-            "downtime_events": metrics["downtime_events"],
-            "queue_history": metrics["queue_history"],
-            "completed_history": metrics["completed_history"],
-            "arrival_history": metrics["arrival_history"],
-            "queue_bottleneck": queue_bottleneck,
-            "total_wip": total_wip,
-            "largest_final_queue": largest_final_queue,
-            "largest_max_queue": largest_max_queue,
-            "wip_per_completed_part": _safe_divide(total_wip, completed),
-            "completion_rate": _safe_divide(completed, arrivals),
-            "explanation": explanation,
-            "recommendation": recommendation,
-            "improvement_options": ranked_improvement_options,
-            "best_improvement": best_improvement,
+            "inputs": inputs,
+            "matched": matched,
+            "comparison_reason": reason,
+            "baseline": baseline.name,
+            "input_diff": diff,
+            "queue_bottleneck": queue_station,
+            "chart_station": chart_station,
+            "largest_final_queue": max(final_queues.values(), default=0),
+            "largest_max_queue": max(metrics["max_queue_lengths"].values(), default=0),
+            "wip_per_completed_part": metrics["total_wip"] / completed if completed else 0,
+            "completion_rate": completed / arrivals if arrivals else 0,
+            "explanation": explain_queue_bottleneck(final_queues),
+            "recommendation": best["summary"]
+            if best
+            else "No tested intervention increased output.",
+            "improvement_options": ranked,
+            "demand_experiments": [o for o in options if not o["matched"]],
+            "best_improvement": best,
             "matching_scenario": None,
         }
+        if scenario.name.lower().startswith("tesla fremont "):
+            row.update(calibration=FREMONT_NOTE, source=FREMONT_SOURCE)
         rows.append(row)
 
-    _attach_matching_scenarios(rows)
-    return rows
-
-
-def _largest_queue(queue_lengths):
-    if not queue_lengths:
-        return 0
-    return max(queue_lengths.values())
-
-
-def _safe_divide(numerator, denominator):
-    if denominator == 0:
-        return 0
-    return numerator / denominator
-
-
-def _attach_matching_scenarios(rows):
     for row in rows:
-        best_improvement = row.get("best_improvement")
-        if not best_improvement:
-            continue
-
-        row["matching_scenario"] = _find_matching_scenario(row, rows)
-
-
-def _find_matching_scenario(row, rows):
-    target_completed = row["completed"] + row["best_improvement"]["completed_gain"]
-    target_wip = row["best_improvement"]["after_wip"]
-
-    candidates = [
-        candidate
-        for candidate in rows
-        if candidate["scenario"] != row["scenario"]
-        and candidate["completed"] >= target_completed
-        and candidate["total_wip"] <= target_wip
-    ]
-    if not candidates:
-        return None
-
-    return max(
-        candidates,
-        key=lambda candidate: (
-            candidate["completion_rate"],
-            candidate["completed"],
-            -candidate["total_wip"],
-        ),
-    )["scenario"]
+        best = row["best_improvement"]
+        if best:
+            for candidate in rows:
+                if input_diff(row["inputs"], candidate["inputs"]) == best["input_diff"]:
+                    row["matching_scenario"] = candidate["scenario"]
+                    break
+    return rows

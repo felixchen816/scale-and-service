@@ -1,0 +1,99 @@
+\section{Incidence when the dispatcher sees only today's orders}\label{sec:policy}
+
+The full-information solution establishes which outcomes a contract can reward. A daily dispatcher may be unable to implement them without knowing which stores will order tomorrow. I compare two rules that use the same realized orders, no future information and no purchases of reserve. The rules are fixed before fees are computed. Their difference measures the effect of replacing an algorithm on a given ledger. It cannot reveal a supplier's response to a change in fees.
+
+\subsection{Two feasible dispatch rules}
+
+\emph{Daily proportion} allocates that day's deliveries in proportion to requests. It rounds each share down and assigns the remaining cases in descending order of the fractional remainders. Lower store codes receive deliveries first in a tie. The rule starts again on the next date.
+
+\emph{Carry forward} assigns each missed unit to the store with the largest remaining balance $p\sum_{s\le t}d_{is}-x_i(t)$ among those with unassigned requests that day. Here $x_i(t)$ includes all previous losses and those already assigned on date $t$. Higher store codes absorb losses first in a tie. The balance resets after each 28-day period. The rule tracks absolute units, so a one percentage point shortfall on 1,000 requests carries ten times the weight of the same gap on 100. Related approaches use past performance in repeated rationing \citep{abbasi22} or track cumulative proportional claims \citep{online}. A store can absorb several losses today but cannot accept a loss on a day when it has no order.
+
+To see why these rules can move the two charges in opposite directions, write $B=\sum_i[z_i-1]_+$ for units beyond the first breach at each failing store. The identities $R=L-A+U$ and $H=R-B$ hold without reserve. If carry forward removes $u_0$ units of unused allowance and $b_0$ units beyond first breaches relative to daily proportion, then
+\begin{equation}
+ R_C-R_D=-u_0,\qquad H_C-H_D=b_0-u_0 .
+ \label{eq:reversal}
+\end{equation}
+A fall in depth coupled with a rise in failures therefore requires $b_0>u_0>0$. This comparison arises from the restrictions of the two rules. Under full information the dispatcher could choose another assignment altogether.
+
+\begin{table}[htbp]\centering
+\caption{Failure counts, excess units and the supplier's charge}
+\label{tab:policy}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Assignment & Failures $H$ & Excess $R$ & Fee $5H+R$ & Units missed\\
+\midrule
+Daily proportion &2,298&4,727&16,217&1,308,458\\
+Carry forward &2,104&2,104&12,624&1,308,458\\
+Full-information minimum &476&2,104&4,484&1,308,458\\
+\bottomrule
+\end{tabular*}
+\notes{Each row assigns the same daily losses in all 476 department-periods without additional supply. A failure is an account below 98 percent in one department-period. Charges are multiples of a hypothetical unit fee. The third row is the smallest bill conditional on zero reserve, without a requirement to limit harm to any one account.}
+\end{table}
+
+Carry forward leaves no allowance unused in the main experiment. It distributes all 2,104 excess units one per affected account. It raises the lowest store fill in every comparison and reduces excess units in 475, with one tie. The number of failures falls in 221 comparisons, ties in 142 and rises in 113. Each of the latter cases exhibits the conflict in equation~\eqref{eq:reversal}. It occurs at least once in 57 of the 68 four-week periods. Summing over departments leaves only ten periods in which total failures rise.
+
+Corollary~\ref{cor:link} gives a different reading of the first row. Repricing daily proportion under a single account erases all 4,727 excesses. Only 2,104 of that change measures additional capacity required for local protection. The remaining 2,623, or 55.5 percent, can be removed by reallocation while preserving every local guarantee as a scoring rule. Starting from carry forward, the identical contract change erases just 2,104. A researcher using the first ledger as a proxy for the cost of separate guarantees would more than double the estimate.
+
+The last row of Table~\ref{tab:policy} attains the same depth as carry forward but incurs one fixed fee per comparison. In the first Hobbies 1 period, for example, daily proportion produces five failures and ten excess units. Carry forward produces six and six. Holding reserve at zero, a dispatcher with foresight could place all six excess units at any single store. The three bills in units of $g$ at $h/g=5$ are 35, 36 and 11. The cheap assignment saves five fixed fees relative to carry forward precisely because one store absorbs the entire disruption.
+
+\subsection{Who would oppose a common rule?}
+
+Suppose an organization charges each operating unit for the penalties associated with its accounts. For an account $i$ let $\delta_i$ be its fee under carry forward less its fee under daily proportion. For a reporting group $J$ the minimum reimbursement needed to leave it no worse off on fees is $\pos{\sum_{i\in J}\delta_i}$. Summing this expression gives the gross compensation budget if each group can veto a change, fees are its sole concern and transfers are unrestricted. Combining groups weakly reduces the budget by subadditivity of the positive part. This is a second kind of aggregation. It consolidates responsibility for bills \emph{after} individual charges are computed. It leaves the contract itself unchanged.
+
+\begin{table}[htbp]\centering
+\caption{The incidence of switching from daily proportion to carry forward}
+\label{tab:incidence}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Unit charged & Lower & Equal & Higher & Gross savings & Compensation\\
+\midrule
+Store--department--period &1,839&1,959&962&9,365&5,772\\
+Store--period &450&15&215&5,333&1,740\\
+Department--period &387&13&76&3,866&273\\
+Period &68&0&0&3,593&0\\
+\addlinespace
+Store--department over time &57&1&12&4,032&439\\
+Store over time &10&0&0&3,593&0\\
+Department over time &7&0&0&3,593&0\\
+\bottomrule
+\end{tabular*}
+\notes{The first three columns count groups by sign of the fee change. Gross savings sum all decreases. Compensation sums all increases. Their difference is 3,593 in every row. The underlying fee is assessed per store, department and period, with $h/g=5$. The exercise ignores discounting, bargaining costs and any costs other than these charges.}
+\end{table}
+
+Every four-week period has a lower total bill, yet 962 individual account-periods face a higher one. The total increase among them exceeds the organization's net saving. Transfers from winners could still finance compensation because the gross saving is 9,365. The magnitude depends on which party pays. When charges are consolidated over all periods, twelve of the seventy store--department accounts lose. All ten stores gain when allowed to offset across their departments as well. If the fees are rebates paid to the stores, the store's cash-flow sign is reversed. The table does not reveal who owns the claim.
+
+The physical distribution also changes. Across the 4,760 accounts, 1,873 receive fewer units under carry forward. Among them 911 pay exactly the same fee. In total 3,585 misses move from one account to another, measured as half the sum of absolute changes. An affiliate with a high margin on missing products can rationally object even when the head office offers to cover its entire increase in penalties.
+
+\subsection{Sensitivity to the treatment of spare supply}
+
+With a 1.90 percent shortage, carry forward leaves only three failures, compared with 326 under daily proportion. No account has a higher bill at the example prices. Nonetheless, 1,976 receive fewer units. The lowest store fill falls in 260 department-periods. Both rules meet every store's threshold in all 260. Service above the threshold is invisible to the payment schedule.
+
+There is a subtle issue in using the contractual allowance as the priority score. At $\lambda<p$, credits accumulate faster than losses. A high-volume store can accumulate a large positive balance simply because its denominator is large. To isolate this feature, I replace the first term in the carry priority with each store's cumulative exact share of the \emph{actual} daily shortfall,
+\begin{equation}
+ \sum_{s\le t:\,D_s^{\rm day}>0}
+       \frac{\ell_s d_{is}}{D_s^{\rm day}},\qquad
+ D_s^{\rm day}=\sum_i d_{is}.
+ \label{eq:priority}
+\end{equation}
+This holds the dates, shipments available, tie convention and contractual target fixed. The numerical implementation compares exact rational values.
+
+\begin{table}[htbp]\centering
+\caption{A change in priority reverses which stores receive less}
+\label{tab:size}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Shortage & Credit basis & Losses shifted & Change for smaller stores & Higher bills\\
+\midrule
+2.00\% & Contract &3,585&$+575$&962\\
+2.00\% & Daily share &3,575&$+592$&952\\
+1.90\% & Contract &10,285&$-7,551$&0\\
+1.90\% & Daily share &3,692&$+598$&19\\
+\bottomrule
+\end{tabular*}
+\notes{All comparisons are relative to daily proportion at the same shortage. Losses shifted and higher bills use all periods. The middle outcome uses periods 2--68. Smaller stores are the five with the lowest sales in that department in the prior period. A positive number means that they lose more units. The number of higher bills uses $h/g=5$.}
+\end{table}
+
+Table~\ref{tab:size} uses prior sales to rank stores within departments, with store code breaking ties. At the boundary, either version assigns more misses to the lower-volume half than daily proportion. When supply rises, the two versions disagree even on the direction of redistribution. The effect of extra supply on small accounts cannot be inferred from the contract target alone. The code used to convert a promise into a daily priority matters.

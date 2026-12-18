@@ -73,6 +73,24 @@ def test_example_accepts_config_and_output_paths(tmp_path):
     }
     assert "completed" in multi_stage_history_csv.read_text(encoding="utf-8")
     assert "<svg" in multi_stage_chart_svg.read_text(encoding="utf-8")
-    assert "Adaptive Factory Digital Twin" in dashboard_html.read_text(
+    assert "Scale &amp; Service" in dashboard_html.read_text(
         encoding="utf-8"
     )
+
+
+def test_bad_input_preserves_exports_and_stops_before_simulation(tmp_path, monkeypatch):
+    import pytest
+
+    from examples import run_simple_line
+
+    def unexpected_run(*args):
+        pytest.fail("simulation started before validation")
+
+    monkeypatch.setattr(run_simple_line, "compare_scenarios", unexpected_run)
+    path = tmp_path / "input.json"
+    path.write_text('[{"name":"test","minutes":900000,"machines":[{"name":"cut","process_time":1}]}]')
+    previous = tmp_path / "multi_stage_results.json"
+    previous.write_text("existing work")
+    with pytest.raises(ValueError, match="minutes"):
+        main(["--multi-stage-config", str(path), "--output-dir", str(tmp_path)])
+    assert previous.read_text() == "existing work"

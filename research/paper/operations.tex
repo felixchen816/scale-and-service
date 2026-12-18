@@ -1,0 +1,29 @@
+\clearpage
+\subsection{Evidence closer to the delivery decision}
+
+We looked for a more specific operating measure for each company. The distinction between network coverage and unit service is particularly easy to miss. If a truck can reach a store every two days upon request, that statement tells us nothing about the fraction of cases on board.
+
+\begin{center}
+\captionof{table}{What a dispatcher can learn from the additional disclosures.}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}LL@{}}
+\toprule
+Company & Published observation & Additional record needed\\
+\midrule
+Mixue \cite{mixue} & At year-end 2025 the group reported 28 warehouses in China and local warehousing and delivery networks in eight other countries. & Link cases and route kilometers to the warehouses serving them. Dividing worldwide sites by the Chinese warehouse count would give the wrong coverage.\\
+\addlinespace
+Guming \cite{guming} & About 75\% of stores were within 150 km of a warehouse. Roughly 98\% could request cold-chain deliveries every two days at the end of 2025. & Count actual requests, fulfilled units and missed pickups. A percentage of reachable stores differs from the percentage of units delivered.\\
+\addlinespace
+McDonald's China \cite{tang} & The authors estimated annual savings averaging USD 8.9 million and a 10.6\% reduction in carbon dioxide emissions from a network design exercise. & Record realized routes and demand after implementation. These estimates arose from a modeled location comparison with a calibrated 2020 baseline.\\
+\addlinespace
+Yum China \cite{yum} & In 2025, 34 logistics centers supplied company and franchised restaurants as well as third parties. & Obtain each center's product mix and nonrestaurant volumes before using the observed expansion to forecast workload.\\
+\addlinespace
+Walmart \cite{call} & On its FY2025 third-quarter call, management described a roughly 40\% reduction in US net delivery cost per order for a third consecutive quarter. & Hold order size, fees and delivery speed constant. A quarterly US per-order measure cannot be applied to worldwide annual sales.\\
+\addlinespace
+Target \cite{target} & Digitally originated merchandise sales increased from 19.6\% to 20.6\% of the total in FY2025. Target reported 70 supply chain facilities at year-end. & Separate store pickup, ship-from-store and home delivery. A digital order can pass through several different cost structures.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+To see why Guming's warehouse comparison is useful, denote the smaller group's monthly cost per store by $w$. The observed difference is $0.09w$ per store. If an operator could replicate that difference for $n$ comparable stores, it could spend at most $0.09wn$ per month on extra capacity and still break even on this cost line. We do not observe $w$ or the extra capacity required. This gives a test for a warehouse proposal without assigning a fictitious price to Guming.

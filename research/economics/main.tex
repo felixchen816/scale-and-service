@@ -1,0 +1,89 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1.15in,top=1.05in,bottom=1.02in,footskip=29pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,setspace,booktabs,tabularx,array,ragged2e,graphicx}
+\usepackage{xcolor,pgfplots,caption,enumitem,placeins}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+\pgfplotsset{compat=1.18}
+\definecolor{navy}{HTML}{1E3C58}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{A74320}
+\hypersetup{colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=teal,pdfauthor={},
+pdftitle={Who Bears a Shortfall? Service Guarantees and the Cost of Scale in Distribution},bookmarksnumbered}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\pos}[1]{\left[#1\right]_{+}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\parset}{\mathcal P}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\notes}[1]{\par\vspace{4pt}\begin{minipage}{\linewidth}\footnotesize\singlespacing\textit{Notes.} #1\end{minipage}}
+\captionsetup{font={small,stretch=1.04},labelfont=bf,labelsep=period,skip=7pt}
+\renewcommand{\arraystretch}{1.13}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.7}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\setlength{\parindent}{1.5em}
+\setlength{\emergencystretch}{1.5em}
+\setlist{itemsep=1pt,topsep=4pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\pgfplotsset{econ/.style={width=.97\linewidth,height=6.55cm,axis lines=left,tick align=outside,
+ ticklabel style={font=\footnotesize},label style={font=\small},axis line style={black!65},
+ ymajorgrids=true,grid style={black!10},legend style={draw=none,font=\footnotesize,
+ at={(0.5,1.02)},anchor=south,column sep=7pt},legend columns=-1}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{.68in}
+{\fontsize{26}{31}\selectfont\bfseries Who Bears a Shortfall?\par}
+\vspace{.15in}
+{\Large Service Guarantees and the Cost of Scale\\[4pt] in Distribution\par}
+\vspace{.45in}
+{\large December 2026\par}
+\vspace{.54in}
+{\large\bfseries Abstract\par}
+\vspace{.10in}
+\begin{minipage}{.94\linewidth}
+\setstretch{1.14}
+How much does a distributor save when several outlets share one service guarantee? I show that the reduction in excess misses on unchanged deliveries bounds the saving in emergency capacity from above. Its rounding component bounds the saving from below. Among 7,020 recorded shipments, pooling destinations removes 72 excess delays at a hypothetical 98 percent target, 67 through rounding. In a separate experiment using 65.4 million units of Walmart sales, pooling eliminates 4,727 excess misses under daily proportional allocation. Only 2,104 represent additional capacity needed for individual protection. Reallocation can eliminate the rest. The capacity premium nearly disappears with ten basis points of spare supply. I then characterize when a fixed fee per failing account plus a linear charge can implement the joint surplus maximum. Under a verifiable condition on dated orders, the supplier either restores all required units or concentrates the excess at one store. I derive when increasing local disruption costs make both choices inefficient. The welfare comparison is conditional on cost parameters that sales alone cannot identify.
+\end{minipage}
+\vfill
+\begin{minipage}{.94\linewidth}
+\small
+\textit{JEL classifications}\quad D86, L14, L81\par
+\smallskip
+\textit{Keywords}\quad Service contracts, economies of scale, rationing, retail distribution
+\par\medskip
+\hrule
+\smallskip
+\footnotesize Working paper. The retail analysis uses historical sales as inputs to a capacity model. Service terms and cost parameters in the experiments are hypothetical. The replication package provides the data sources, programs and aggregate results.
+\end{minipage}
+\end{titlepage}
+\setcounter{page}{2}
+\setstretch{1.32}
+\input{introduction}
+\input{institutions}
+\input{measurement}
+\input{capacity}
+\input{retail}
+\input{incentives}
+\input{incidence}
+\input{conclusion}
+\clearpage
+\input{references}
+\clearpage
+\appendix
+\input{proofs}
+\input{supplement}
+\end{document}

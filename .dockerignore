@@ -1,0 +1,13 @@
+**
+!pyproject.toml
+!uv.lock
+!examples/multi_stage_scenarios.json
+!src/factory_twin/*.py
+!src/factory_twin/fixtures/*.json
+!src/factory_twin/fixtures/*.csv
+!src/factory_twin/fixtures/*.md
+!src/factory_twin/templates/*.html
+!src/factory_twin/static/**
+**/__pycache__/
+**/.DS_Store
+**/.env*

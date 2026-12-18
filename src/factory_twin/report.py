@@ -2,6 +2,11 @@ def build_markdown_report(rows, best):
     lines = [
         "# Simple Line Scenario Report",
         "",
+        (
+            "Legacy-slot-1.0 uses modulo service slots from minute zero. "
+            "Use the FIFO model for elapsed service, fractional arrivals and pickup timing."
+        ),
+        "",
         "## Recommendation",
         "",
         f"Best scenario: {best['scenario']}",

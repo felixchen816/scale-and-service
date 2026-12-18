@@ -1,0 +1,117 @@
+\clearpage
+\section{Problem Restatement}
+
+A factory can often reduce the cost of shipping a case by placing more cases on the same truck. A store receives little benefit from this saving if its cases are repeatedly left for the next truck. For a franchise system, the party paying for the truck and the party forgoing a sale may even be different businesses. We would therefore like to determine when the saving from a larger shipment is sufficient to compensate for the service that individual stores give up.
+
+Consider two stores requesting 40 and 60 cases. A supplier has 98 cases. If it delivers 40 and 58, one store fails a 98\% service requirement. If it delivers 39 and 59, the other store fails. Deliveries of 38 and 60 satisfy the same chain requirement and reduce the smaller store's fill rate to 95\%. To satisfy both stores we need at least $40+59=99$ cases. The extra case arises because a store cannot accept a fraction of a case. In a chain, we have to round once for every promise we make.
+
+\subsection{Questions and approach}
+\begin{enumerate}
+\item How much of the change in a company's reported expenditure can we reproduce simply by applying its previous cost share to its new sales revenue?
+\item If we know each store's total requests and the chain's total shortage, how precisely can we determine the number of stores below a given fill rate?
+\item If production and dispatch decisions expire daily, how much reserve do we need to guarantee the rate at each store? How does the answer change when we check the guarantee more frequently?
+\end{enumerate}
+
+We answer the first question with an accounting identity. For the second, we distribute whole units between stores to obtain the two extreme outcomes. For the third, we introduce dates, keep the same requests, and compare the results of a planner who knows the entire schedule with those of a dispatcher who sees requests only as they arrive.
+
+\subsection{Why this question matters for scale}
+
+Two expansions that appear identical in a sales report can have different consequences. If a store doubles its orders, its supplier still makes one service promise. If a second identical store opens, the supplier now makes two. Even if the truck, product and total number of units stay the same, the second expansion may require additional capacity. We examine this distinction holding the physical volumes fixed, then relax the assumption in a factory simulation.
+
+We selected this question because a planner can test the result with order and dispatch ledgers already used for scheduling. Estimating the effect of opening a new distribution center on a company's profits would also require its alternative sites, route costs, demand forecasts and investment decisions. The six public accounts do not contain those records.
+
+\clearpage
+\section{Related Work and the Research Question}
+
+\subsection{Density, frequency and service}
+
+Holmes \cite{holmes} uses the geographic sequence of Walmart openings and the sales cannibalization the firm accepted to infer the value of density. A useful feature of this approach is that it asks what the company was willing to sacrifice to obtain an advantage. We ask a smaller question in the same spirit. How much could the supplier pay for extra production before a more frequent dispatch becomes preferable?
+
+Tang et al. \cite{tang} describe how McDonald's China and its logistics partner model distribution center locations and capacity in frozen, chilled and dry storage. Their planning problem requires that demand be satisfied. Our question arises when a shortfall remains at the dispatch cutoff. Under these circumstances, a model that assumes complete service has already ruled out the allocation decision we need to investigate.
+
+\c{C}etinkaya, Mutlu and Wei \cite{consolidation} compare shipment consolidation rules through waiting time and delay. Larsen and Thorstenson \cite{larsen} distinguish order and volume fill. We retain the distinction between counting units and counting recipients. We count a store once over a specified period, even when it receives many separate deliveries. An order can be incomplete while the store still passes.
+
+\subsection{Who bears the shortage?}
+
+Thomas \cite{thomas} and Katok, Thomas and Davis \cite{katok} study finite review periods. Chen and Thomas \cite{chen} examined 70 service agreements. A buyer may impose a fixed penalty for failing a target, a charge for the number of units short, or both. That distinction gives us a practical reason to calculate two measures of failure. Spiliotopoulou and Conte \cite{fair} find that equal fill rates are a frequently preferred allocation principle in shortage experiments.
+
+Manshadi, Niazadeh and Rodilitz \cite{ration} study sequential rationing under uncertainty. For repeat buyers, Abbasi et al. \cite{abbasi18,abbasi22} consider past performance, differences between buyers and several allocation rules. Their lowest-fill priority compares percentage gaps. We ask how many whole units each store can still lose. A one-point gap on 1,000 requests means ten units, compared with one on 100 requests. Kloos and Pibernik \cite{kloos} plan allocations before demand and allow backlogs. We observe requests before each cutoff and let them expire.
+
+There is also a difficulty with the objective itself. Bourguignon and Fields \cite{poverty} show how a choice of poverty measure affects who receives a transfer. In our setting, using the number of failing stores as the sole objective rewards bringing a store just over the line, even if a different store is much further below it. We keep the count, the worst fill rate and the number of missing units beyond the allowance as separate measures.
+
+\subsection{What we contribute}
+
+We connect a range of possible store outcomes to a quote for extra capacity. We show when the smallest total and daily reserve can be purchased together and test how often a fee per failing account and a fee per excess unit favor different policies. Two retail samples let us examine the limits of the result. The underlying allocation and flow methods have substantial precedents.
+
+\clearpage
+\section{What the Six Companies Report}
+\subsection{Decomposing a change in cost}
+Let $C_t$ denote a reported annual expense, $S_t$ the corresponding sales or revenue, and $r_t=C_t/S_t$. Adding and subtracting $S_1r_0$ gives
+\begin{equation}
+ C_1-C_0=\underbrace{(S_1-S_0)r_0}_{\text{change at the previous share}}
+ +\underbrace{S_1(r_1-r_0)}_{\text{difference from that benchmark}}.
+ \label{eq:bridge}
+\end{equation}
+A change of 0.01 percentage points is one basis point (bp). A negative second term can occur because prices rose, even if it cost the same to deliver every case. We therefore calculate this term within each firm and retain its currency.
+
+\begin{center}
+\captionof{table}{Three annual observations per company. The last column uses unrounded ratios.}
+\label{tab:firms}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Company & Expense & Latest sites & First \% & Middle \% & Latest \% & Last change (bp)\\
+\midrule
+Mixue & Transport &59,823&3.076&3.136&2.981&$-15.43$\\
+Guming & Cost of sales &13,554&68.689&69.430&66.995&$-243.53$\\
+McDonald's & Food and paper &45,356&31.195&30.617&31.022&$+40.42$\\
+Yum China & Food and paper &18,101&31.027&31.800&31.298&$-50.17$\\
+Walmart & Cost of sales &10,955&76.270&75.867&75.791&$-7.65$\\
+Target & Fulfillment$^{*}$ &1,995&6.681&7.149&7.187&$+3.88$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\note{$^{*}$Target reports supply chain and digital fulfillment together. Sources \cite{mixue,guming,mcd,yum,wmt,target}. The first four firms use December 2023--25. The two retailers end near January 2024--26. Both latest retail years ended January 31, 2026, labeled FY2026 by Walmart and FY2025 by Target. Target's first year had 53 weeks. Counts cover each system at year-end. Food and paper covers company-operated restaurants only.}
+
+\subsection{Mixue and Guming}
+Mixue's transportation expense increased from RMB 778.570 million to RMB 1,000.558 million as revenue rose from RMB 24,828.874 million to RMB 33,559.923 million. From (\ref{eq:bridge}), in millions of RMB,
+\[
+ 221.988 = 273.783 - 51.795 \quad \text{(rounded).}
+\]
+The transport bill was RMB 51.80 million below a constant-share benchmark. Over the same period the cost of sales share increased by 131.95 bp. We cannot add transport again to calculate total cost. The number of stores grew by 28.71\% and included FULU Fresh Beer in December 2025 \cite{mixue}.
+
+Guming's store count grew by 36.72\%. Its cost of sales fell as a share of revenue. A more informative comparison is in its prospectus \cite{ipo}. In the first nine months of 2024, nine warehouses averaging over 500 stores per month had monthly warehousing and logistics costs per store 9\% below those of the thirteen averaging fewer than 500. Indexing the latter group at 100 gives 91 for the former. Routes, distance and warehouse maturity may differ. There is no basis here for predicting a discrete saving when a warehouse adds its 501st store.
+
+\clearpage
+\subsection{McDonald's and Yum China}
+
+McDonald's added a net 1,879 restaurants in 2025. Over the same period its company-operated count fell from 2,045 to 2,039 \cite{mcd}. Dividing company food expenses by all restaurants would distribute those costs over thousands of franchisees whose purchases are outside the expense line. We instead use the sales generated by the restaurants bearing the expense.
+
+\begin{center}
+\captionof{table}{Restaurant accounting boundaries and changes in 2025, in USD millions except counts.}
+\small
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{McDonald's} &\multicolumn{2}{c}{Yum China}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+&2024&2025&2024&2025\\
+\midrule
+Company-operated restaurants&2,045&2,039&13,887&15,060\\
+Total restaurants&43,477&45,356&16,395&18,101\\
+Company sales&9,782&9,690&10,651&11,039\\
+Food and paper&2,995&3,006&3,387&3,455\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Only 4.5\% of McDonald's restaurants were company-operated at the end of 2025, compared with 83.2\% at Yum China \cite{mcd,yum}. Both systems expanded. The difference from the previous cost share was positive \$39.17 million at McDonald's and negative \$55.38 million at Yum China. Even at Yum China, the 2025 ratio remained above its 2023 level. To study purchasing economies we would need comparable meal volumes, ingredient prices and restaurant cohorts.
+
+\subsection{Walmart and Target}
+Walmart's net sales rose from \$674,538 million to \$706,413 million. Cost of sales rose from \$511,753 million to \$535,395 million \cite{wmt}. At the earlier ratio, the increase would have been \$24,182.67 million. The actual increase was \$23,642 million. The \$540.67 million difference includes merchandise and transportation. Much distribution center occupancy expense is classified elsewhere.
+
+Target supplies the opposite arithmetic. Supply chain and digital fulfillment costs fell by \$87 million, from \$7,618 million to \$7,531 million. Net sales fell faster, from \$106,566 million to \$104,780 million. Maintaining the prior ratio would have required a \$127.67 million reduction. Thus the expense declined in dollars and rose by 3.88 bp as a share of sales. The line includes outbound shipping and fulfillment labor. Inbound freight enters merchandising costs \cite{target}.
+
+\subsection{The missing observation}
+Each of the first four companies in Table~\ref{tab:firms} reverses the direction of its expense share between the first and second year-to-year comparisons. At Walmart the share falls twice, while at Target it rises twice. A single year of expansion can therefore give a different impression depending on which year we choose.\par
+
+These pairs suggest three different checks before attributing savings to scale. Match delivery routes for the drink chains, match ownership and meals for restaurants, and match the boundary of fulfillment costs for retailers. Even then, to establish whether savings came at a store's expense we need the quantities requested \emph{before} rationing and the quantities served on time. We next study precisely what can be learned when part of this information is missing.

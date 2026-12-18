@@ -1,131 +1,104 @@
-def simulate_production_line(line, minutes, arrival_rate, arrival_schedule=()):
-    """
-    Simulate a production line with one queue in front of each machine.
+"""Public APIs for factory rate experiments and explicit order production."""
 
-    Parts arrive at the first stage, move one stage at a time, and are counted
-    as completed after the final stage.
-    """
-    if minutes < 0:
-        raise ValueError("minutes must be non-negative")
-    if arrival_rate < 0:
-        raise ValueError("arrival_rate must be non-negative")
+from fractions import Fraction
+from itertools import pairwise
 
-    machines = list(line.machines)
-    queues = [0 for _ in machines]
-    max_queue_lengths = [0 for _ in machines]
-    downtime_events = {machine.name: 0 for machine in machines}
-    queue_history = []
-    completed_history = []
-    arrival_history = []
-    completed = 0
-    arrivals = 0
+from .flow import simulate
+from .machine import exact, schedule_changes
 
-    for minute in range(minutes):
-        minute_arrivals = _scheduled_value(arrival_rate, arrival_schedule, minute)
-        if minute_arrivals < 0:
-            raise ValueError("arrival rates must be non-negative")
-        arrivals += minute_arrivals
-        queues[0] += minute_arrivals
+MODEL_VERSION = "fifo-2.0"
+_RESERVED = {
+    "minute",
+    "completed",
+    "arrivals",
+    "cumulative_arrivals",
+    "released",
+    "__proto__",
+    "constructor",
+    "prototype",
+}
 
-        for stage_index in reversed(range(len(machines))):
-            machine = machines[stage_index]
-            process_time = _get_process_time(machine, minute)
-            parallel_units = _get_parallel_units(machine)
-            if _is_down(machine, minute):
-                downtime_events[machine.name] += 1
-                continue
 
-            if queues[stage_index] >= 1 and minute % process_time == 0:
-                processed_parts = min(int(queues[stage_index]), parallel_units)
-                queues[stage_index] -= processed_parts
+def _validate(line, minutes, quantity):
+    if type(minutes) is not int or not 0 <= minutes <= 100_000:
+        raise ValueError("minutes must be a non-negative integer up to 100000")
+    if len(line.machines) > 32:
+        raise ValueError("at most 32 stations")
+    names = set()
+    for machine in line.machines:
+        name = machine.name.strip().casefold()
+        if name in _RESERVED or name in names:
+            raise ValueError("duplicate or reserved machine name")
+        names.add(name)
+        if len(machine.downtime_minutes) > 10_000:
+            raise ValueError("at most 10000 downtime minutes per station")
+    if quantity > 100_000 or quantity * len(line.machines) > 500_000:
+        raise ValueError("limit of 100000 units and 500000 station visits")
 
-                if stage_index == len(machines) - 1:
-                    completed += processed_parts
-                else:
-                    queues[stage_index + 1] += processed_parts
 
-        for stage_index, queue_length in enumerate(queues):
-            max_queue_lengths[stage_index] = max(
-                max_queue_lengths[stage_index],
-                queue_length,
-            )
-        queue_history.append(_history_row(minute, machines, queues))
-        completed_history.append(
-            {
-                "minute": minute,
-                "completed": completed,
-            }
-        )
-        arrival_history.append(
-            {
-                "minute": minute,
-                "arrivals": minute_arrivals,
-                "cumulative_arrivals": arrivals,
-            }
-        )
+def validate_rate(line, minutes, arrival_rate, arrival_schedule=()):
+    """Check all demand including surges before allocating a single unit."""
+    _validate(line, minutes, 0)
+    changes = schedule_changes(arrival_rate, arrival_schedule, allow_zero=True)
+    times = sorted({t for t in changes if t < minutes} | {minutes})
+    demand = sum((end - start) * changes[start] for start, end in pairwise(times))
+    _validate(line, minutes, int(demand))
 
-    final_queue_lengths = _stage_dict(machines, queues)
-    max_queue_lengths_by_stage = _stage_dict(machines, max_queue_lengths)
 
+def _summary(line, minutes, metrics):
     return {
+        "model_version": MODEL_VERSION,
         "line": line.line_name,
-        "completed": completed,
-        "throughput_per_hour": completed * 60 / minutes if minutes else 0,
-        "arrivals": arrivals,
-        "demand_per_hour": arrivals * 60 / minutes if minutes else 0,
+        "minutes": minutes,
+        "throughput_per_hour": metrics["completed"] * 60 / minutes if minutes else 0,
+        "demand_per_hour": metrics["arrivals"] * 60 / minutes if minutes else 0,
         "bottleneck_machine": line.bottleneck_machine.name,
         "bottleneck_process_time": line.bottleneck_process_time,
         "line_capacity_per_hour": line.capacity_per_hour,
-        "final_queue_lengths": final_queue_lengths,
-        "max_queue_lengths": max_queue_lengths_by_stage,
-        "total_wip": sum(queues),
-        "downtime_events": downtime_events,
-        "queue_history": queue_history,
-        "completed_history": completed_history,
-        "arrival_history": arrival_history,
+        **metrics,
     }
 
 
-def _get_process_time(machine, minute=0):
-    process_time = getattr(machine, "process_time", None)
-    if process_time is None:
-        raise ValueError("each machine must define a process_time")
-    process_time = _scheduled_value(
-        process_time,
-        getattr(machine, "process_time_schedule", ()),
-        minute,
+def simulate_production_line(line, minutes, arrival_rate, arrival_schedule=()):
+    """Accrue the scheduled rate at each minute's start and release whole units."""
+    validate_rate(line, minutes, arrival_rate, arrival_schedule)
+    changes = schedule_changes(arrival_rate, arrival_schedule, allow_zero=True)
+    rate = changes[0]
+    residual = Fraction(0)
+    batches, rates = {}, []
+    for minute in range(minutes):
+        rate = changes.get(minute, rate)
+        quantity, residual = divmod(residual + rate, 1)
+        if quantity:
+            batches[minute] = [(f"rate-{minute}", quantity)]
+        rates.append(float(rate))
+
+    metrics = simulate(line, minutes, batches, rates)
+    metrics.update(
+        arrival_rate=arrival_rate,
+        arrival_schedule=tuple(arrival_schedule),
+        arrival_residual=float(residual),
+        arrival_residual_exact=str(residual),
     )
-    if process_time <= 0:
-        raise ValueError("process_time must be positive")
-    return process_time
+    return _summary(line, minutes, metrics)
 
 
-def _scheduled_value(default_value, schedule, minute):
-    for window in schedule or ():
-        if window["start"] <= minute < window["end"]:
-            return window["value"]
-    return default_value
-
-
-def _get_parallel_units(machine):
-    parallel_units = getattr(machine, "parallel_units", 1)
-    if not isinstance(parallel_units, int) or parallel_units <= 0:
-        raise ValueError("parallel_units must be positive")
-    return parallel_units
-
-
-def _is_down(machine, minute):
-    return minute in getattr(machine, "downtime_minutes", ())
-
-
-def _stage_dict(machines, values):
-    return {
-        machine.name: value
-        for machine, value in zip(machines, values)
-    }
-
-
-def _history_row(minute, machines, queues):
-    row = {"minute": minute}
-    row.update(_stage_dict(machines, queues))
-    return row
+def simulate_orders(line, minutes, orders, *, history=True):
+    """Run only the given orders. Exact fractional times are returned in job traces."""
+    _validate(line, minutes, 0)
+    batches, seen = {}, set()
+    total = 0
+    for order in orders:
+        name = order["id"]
+        if not isinstance(name, str) or not name.strip() or name in seen:
+            raise ValueError("orders require unique non-empty string IDs")
+        seen.add(name)
+        release, quantity = exact(order["release"]), order["quantity"]
+        if not 0 <= release < minutes:
+            raise ValueError("release must be in [0, minutes)")
+        if type(quantity) is not int or quantity <= 0:
+            raise ValueError("quantity must be a positive integer")
+        total += quantity
+        batches.setdefault(release, []).append((name, quantity))
+    _validate(line, minutes, total)
+    return _summary(line, minutes, simulate(line, minutes, batches, history=history))

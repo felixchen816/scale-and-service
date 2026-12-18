@@ -1,0 +1,75 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,cite,booktabs,array,url}
+\usepackage[a4paper,top=2cm,bottom=1.5cm,left=1.5cm,right=1.5cm,marginparwidth=1.75cm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{graphicx,tabularx,ragged2e,fancyhdr,lastpage,microtype}
+\usepackage[font=it,labelfont=bf,labelsep=period]{caption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[colorlinks=true,allcolors=black,pdfauthor={},pdftitle={How Many Stores Can a 98 Percent Fill Rate Leave Behind?}]{hyperref}
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\captionsetup{hypcap=false,skip=0.333\baselineskip}
+\renewcommand{\arraystretch}{1.2}
+\definecolor{sea}{HTML}{006964}
+\definecolor{rust}{HTML}{AE4924}
+\definecolor{ink}{HTML}{192C43}
+\newcommand{\gapline}{\par\vspace{0.25cm}\noindent}
+\newcommand{\note}[1]{\par\smallskip\noindent{\small\textit{#1}}\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\pct}{\%}
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\l@section}{1.0em}{0.45em}{}{}
+\makeatother
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.46em}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small Supply Chain Economics}
+\fancyhead[R]{\small Page \thepage$\,$ of \pageref*{LastPage}}
+\title{\textbf{How Many Stores Can a\\98\% Fill Rate Leave Behind?}\\[6pt]
+\large The Cost of Guaranteeing Service at Each Store in a Growing Retail Network}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\vspace{-1.25cm}
+\begin{center}\textbf{Summary Sheet}\end{center}
+
+Suppose that a distribution center receives requests for 11,807 units from 40 stores in four weeks and supplies 11,571 of them. The center has fulfilled slightly more than 98\% of its requests by volume. If we were to ask each store whether it had received at least 98\% of what it requested, how many stores could answer no? Given the volumes of the 40 stores in our sample, the answer can be as few as one or as many as 38.
+\gapline
+We first considered how six companies measure the cost of operating a larger network. In 2025, Mixue's transportation expense increased by 28.51\%, while its revenue increased by 35.16\%. Its transportation expense as a percentage of revenue therefore decreased. However, the percentage of revenue spent on cost of sales increased. Furthermore, neither figure tells us which stores, if any, received less than they requested. We examined Guming, McDonald's, Yum China, Walmart and Target to determine what additional information a planner would need.
+\gapline
+To investigate this problem, we used sales records from an unnamed retailer to construct a separate distribution problem. We treated sales as requests for processing capacity and imposed a shortage of 236 units. Only the sales were observed. Distributing the available units proportionally each day left 14 stores below 98\%. When we took into account the shortages each store had already experienced, 21 stores fell below the target. At first this appeared to be a worse result. Yet the lowest fill rate increased from 96.20\% to 97.80\%, and the number of units required to bring the stores up to the target decreased from 75 to 21.
+\gapline
+We repeated the comparison on historical Walmart sales in ten US stores. Carrying shortages forward left more stores below target but fewer units beyond their allowances in 113 of 476 department and period comparisons. Over the whole sample, both measures improved. When we reduced the assumed shortage from 2\% to 1.9\%, the disagreement disappeared.
+\gapline
+We then developed a network flow model to determine how many extra units must be made available and when they are needed. Meeting the target at the end of four weeks required 21 extra units, with at most one on any day. Meeting it at the end of \emph{each} day on a cumulative basis required 23 extra units, nine of which were needed on the first day. The difference between the two contracts was only two units in total. The second required nine times as much daily standby capacity.
+\gapline
+Finally, we applied the same distinction to a simulated 120-store beverage network. Delivering every two days prevented 54 missed cases at an additional adjusted cost of \$3,120.61 relative to a three-day schedule. A 10\% increase in production capacity also prevented all 54 misses. At the assumed rates, it could cost up to \$3,818.75 over three weeks before the two-day schedule became cheaper. These figures illustrate how to evaluate a quote. They are separate from the companies' reported costs.
+
+\clearpage
+\begingroup\small\setlength{\parskip}{0pt}\setlength{\baselineskip}{10.95pt}
+\tableofcontents
+\endgroup
+\vfill
+\noindent\rule{\linewidth}{0.45pt}
+
+{\small\textbf{Evidence.} Annual filings, anonymous retail sales and historical Walmart M5 sales are distinct sources. The service contracts, shortages and factory prices are simulated.}
+
+\input{evidence}
+\input{operations}
+\input{model}
+\input{results}
+\input{replication}
+\input{decision}
+\input{references}
+\input{appendix}
+\end{document}

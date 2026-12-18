@@ -1,0 +1,6 @@
+scenario,n,units,planned,allowance,empty_days,empty_cells,daily_failed,daily_repair,daily_worst,daily_unused,daily_deep,carry_failed,carry_repair,carry_worst,carry_unused,carry_deep,guard_total,guard_peak,end_total,end_peak,prefix_total,prefix_peak,end_lb,end_peak_lb,prefix_lb,prefix_peak_lb
+base,40,11807,236,215,0,18,14,75,96.2049336,54,61,21,21,97.8021978,0,0,23,9,21,1,23,9,21,1,23,9
+spare10,40,11807,224,215,0,18,14,70,96.0151803,61,56,9,9,97.8947368,0,0,,,,,,,,,,
+spare50,40,11807,177,215,0,18,10,41,96.5656566,79,31,0,0,98.2005141,38,0,,,,,,,,,,
+reverse,40,11807,236,215,0,18,12,72,96.0151803,51,60,21,21,97.8021978,0,0,,,,,,,,,,
+exact,40,11807,236,215,0,18,14,75,96.2049336,54,61,21,21,97.8021978,0,0,,,,,,,,,,

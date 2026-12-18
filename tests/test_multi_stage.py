@@ -44,7 +44,9 @@ def test_simulate_production_line_tracks_final_queue_lengths():
 
     assert set(metrics["final_queue_lengths"]) == {"cutter", "press", "inspector"}
     assert metrics["final_queue_lengths"]["press"] > 0
-    assert metrics["total_wip"] == sum(metrics["final_queue_lengths"].values())
+    assert metrics["total_wip"] == sum(metrics["final_queue_lengths"].values()) + sum(
+        metrics["in_service"].values()
+    )
 
 
 def test_simulate_production_line_tracks_max_queue_lengths():

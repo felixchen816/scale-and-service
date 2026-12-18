@@ -1,0 +1,88 @@
+\section{Measuring the capacity premium on retail sales}\label{sec:retail}
+
+\subsection{Design and interpretation}
+
+The M5 release contains daily unit sales for 3,049 items across seven departments in California, Texas and Wisconsin \citep{m5}. I sum units by store, department and day and keep the ten stores fixed. Within the first 1,913 days, counting backward from April 24, 2016 yields 68 complete nonoverlapping blocks of 28 days beginning February 7, 2011. I exclude nine leading dates and report April 25 through May 22, 2016 separately. Each department has its own daily capacity. No unit in one department can cover a shortfall in another. This produces 476 comparisons of contracts on exactly the same order paths, comprising 4,760 store accounts over time and 65,434,799 units.
+
+Within a department and review period define $B_t=\sum_{u\leq t,i}d_{iu}$, $B_0=0$. For a chosen shortage rate $\lambda$ I set
+\begin{equation}
+ \ell_t=\fl{\lambda B_t}-\fl{\lambda B_{t-1}} .
+ \label{eq:schedule}
+\end{equation}
+This calendar uses the volume known through day $t$. It preserves $\sum_t\ell_t=\fl{\lambda D}$ exactly. The baseline sets $\lambda=p=0.02$ to put the pooled supplier at the compliance boundary by construction. A test of whether that supplier passes would be circular. The empirical questions are whether the dated constraints bind, how much reserve separate guarantees require, and how sensitive the answer is to departures from this boundary.
+
+The design recovers a conditional cost function on a particular set of volumes. Retail sales may be censored by availability or reflect substitution \citep{conlon}. The 356 zero observations among 133,280 store-department-days remain zeros. They need not indicate an absence of demand. A case of one product may also require more handling than another. The unit in the experiment is an interchangeable processing slot within a department, and the ten stores need not share a real plant. I make no inference about Walmart's actual outages, supply contracts or logistics costs.
+
+The baseline periods and the two lower shortage rates were fixed in a local analysis plan before the initial retail replay. The partition analysis, shipment comparisons, cost model and additional sensitivities are subsequent investigations. No external preregistration took place. The ten stores recur throughout, and holidays and sales shocks span departments. I report finite-sample contrasts. Treating the 476 comparisons as independent draws would give a misleading measure of precision.
+
+\subsection{A fixed network under alternative agreements}
+
+In each period there are $2^{10}-2=1{,}022$ proper nonempty store subsets. Across 486,472 checks, the largest value of $F(U)-\sum_{i\in U}a_i$ is $-2$. Condition~\eqref{eq:slack} holds everywhere. I then enumerate all balanced partitions into one, two, five and ten accounts. A given partition is fixed across all periods and departments. This rules out a firm reorganizing its customer accounts each month after observing sales.
+
+\begin{table}[htbp]\centering
+\caption{Reserve purchases under alternative groupings of the same ten stores}
+\label{tab:groups}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Accounts & Stores per & Partitions & Mean & Fixed range & Uniform & Mean at\\
+ & account & & at 2\% & at 2\% & benchmark & 1.9\%\\
+\midrule
+1 &10 &1&0&0&0&0\\
+2 &5&126&228.23&204--253&233.24&0\\
+5 &2&945&927.89&896--963&932.96&0\\
+10&1&1&2,104&2,104&2,099.16&3\\
+\bottomrule
+\end{tabular*}
+\notes{Each entry measures extra slots summed across 476 department-periods. Means weight each unlabeled, balanced partition equally. Fixed ranges are the smallest and largest totals across these persistent partitions. The benchmark multiplies equation~\eqref{eq:uniform} by 476. Only regular supply changes in the last column. All accounts retain a 98 percent promise.}
+\end{table}
+
+Moving from ten guarantees to five releases 1,176.1 slots on average. Even the least favorable fixed pairing releases 1,141. The closeness of the unrestricted residue benchmark to the observed means is informative about their order of magnitude. It does not show that sales are independent across stores. More importantly, the spread across pairings is small compared with the difference between five and ten guarantees. In this sample most of the variation comes from how many promises are made.
+
+The effect is modest relative to throughput. Individual protection costs 32.15 slots per million units at the boundary. It costs 24.36 per million in the subsequent four weeks, when 1,231,764 units require 30 additional slots. The smaller retail sample in Appendix~\ref{app:retail} requires 21 slots on only 11,807 units, or 1,779 per million. Differences in products and store counts prevent interpreting this contrast as an estimated scale elasticity. It illustrates the denominator in the bound.
+
+\subsection{How far does the result travel?}
+
+Figure~\ref{fig:buffer} varies $\lambda$ around the original service threshold. On the high-supply side, moving from a 2.00 to a 1.99 percent shortage cuts the total premium from 2,104 to 293. At 1.90 percent only three department-periods need any reserve. On the low-supply side a 2.10 percent shortage makes 65,440 units necessary even under a pooled agreement. Individual guarantees require 67,544. Their difference stays at 2,104 even though total procurement rises sharply.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[econ,xmin=-10.4,xmax=10.4,ymin=-.12,ymax=5.1,xtick={-10,-5,-2,0,2,5,10},
+xlabel={Shortage rate less allowable loss rate, basis points},
+ylabel={Extra slots per comparison},height=6.4cm]
+\draw[black!55,dashed] (axis cs:0,0)--(axis cs:0,5);
+\addplot[teal,very thick,mark=*,mark size=2pt] table[x=delta,y=premium]{supply.dat};
+\node[navy,anchor=west,font=\small] at (axis cs:1,3.8) {4.42 extra slots};
+\node[navy,font=\small] at (axis cs:-5.5,1.3) {Spare supply};
+\end{axis}
+\end{tikzpicture}
+\caption{The cost of separate guarantees is asymmetric around the threshold}
+\label{fig:buffer}
+\notes{Each point is the total difference between separate and pooled minimum reserve divided by 476. The shortage calendar is rebuilt at each rate. Within a point both contracts face identical daily shortages. A connecting line guides the eye between tested values.}
+\end{figure}
+
+A second test changes only divisibility. I split a processing slot into $k$ pieces and multiply both the original dated shortfall and the quantities by $k$. I then quote the answer in original units. The separate requirement falls from 2,104 to 904 with halves, 197.6 with fifths and 38.1 with tenths. At $k=50$ it vanishes. No order has moved between dates. Any residual at that resolution would have to come from the dates on which capacity is available.
+
+\begin{table}[htbp]\centering
+\caption{Settlement frequency and the timing of shortages}
+\label{tab:dates}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Design & Comparisons & Pooled & Separate & Premium\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{A. Same daily shortage series, different settlement periods}}\\
+7 days &1,904&682&9,140&8,458\\
+14 days &952&217&4,458&4,241\\
+28 days &476&0&2,104&2,104\\
+56 days &238&0&919&919\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{B. Same 28-day shortage totals, different dates}}\\
+Latest feasible dates in each week &476&0&2,104&2,104\\
+Latest feasible dates in each period &476&0&2,812&2,812\\
+\bottomrule
+\end{tabular*}
+\notes{All rows cover the same 1,904 days and 65,434,799 units. Panel A keeps the original daily losses, including the 28-day resets in their construction. Panel B packs each week's or period's losses backward subject to the requests available on each date. All columns of quantities are totals, not averages.}
+\end{table}
+
+Table~\ref{tab:dates} separates how often a contract is settled from when supply is scarce. A weekly settlement more than quadruples the difference between local and common protection. Weekly totals occasionally exceed their own pooled allowances because the original calendar rounds over four weeks. Recalculating the original shortage each week would hide the 682-unit pooled requirement. Concentrating losses at each week's end has no incremental effect under four-week settlement. Concentrating them at the end of the entire period, however, makes calendar constraints bind in 45 comparisons. They add 708 units, about one-third of the initial estimate. The arithmetic bound of nine units per ten-store comparison applies to the rounding component alone.

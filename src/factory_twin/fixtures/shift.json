@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Morning surge",
+  "minutes": 240,
+  "machines": [
+    {"name": "Cutting", "process_time": 3, "parallel_units": 2},
+    {"name": "Forming", "process_time": 6, "parallel_units": 2, "downtime_minutes": [30,31,32,33,34,35,36,37,38,39,40,41]},
+    {"name": "Coating", "process_time": 2, "process_time_schedule": [{"start": 45, "end": 75, "value": 4}]},
+    {"name": "Inspection", "process_time": 1.5}
+  ],
+  "orders": [
+    {"id": "PO-507", "quantity": 6, "release": 0, "promise": 80, "pack": 4, "services": ["Ground", "Direct"]},
+    {"id": "PO-508", "quantity": 10, "release": 20, "promise": 108, "pack": 5, "services": ["Ground", "Direct"]},
+    {"id": "PO-509", "quantity": 14, "release": 20, "promise": 160, "pack": 8, "services": ["Ground", "Direct"]},
+    {"id": "PO-510", "quantity": 8, "release": 95, "promise": 185, "pack": 6, "services": ["Ground", "Direct"]}
+  ],
+  "services": [
+    {"id": "Ground", "pickups": [35, 75, 120, 150, 195], "transit": 32, "cents": 6500},
+    {"id": "Direct", "pickups": [45, 93, 132, 170, 212], "transit": 14, "cents": 14200}
+  ],
+  "changes": [
+    {"station": "Forming", "kind": "parallel", "value": 3, "cents": 9000},
+    {"station": "Forming", "kind": "faster", "value": 4.5, "cents": 5200}
+  ]
+}

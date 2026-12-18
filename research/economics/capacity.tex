@@ -1,0 +1,90 @@
+\section{The cost of enforcing separate guarantees}\label{sec:capacity}
+
+\subsection{Environment}
+
+On date $t=1,\ldots,T$, store $i$ requests $d_{it}$ units, with $D_i=\sum_t d_{it}$. Regular capacity falls short by $\ell_t$ units, where $0\leq \ell_t\leq\sum_i d_{it}$. From here on $L=\sum_t\ell_t$ denotes the shortage \emph{before} any reserve purchases. Each slot can process one unit for any store requesting service that day. Unused slots expire. There is no backlog and a delivery tomorrow cannot repair today's shortfall. The dispatcher can purchase $e_t$ additional slots before dispatch. With $y_{it}$ unserved units,
+\begin{equation}
+ \sum_i y_{it}+e_t=\ell_t,\qquad
+ 0\leq y_{it}\leq d_{it},\quad e_t\geq0 .
+ \label{eq:phys}
+\end{equation}
+All quantities are integers. The reference case has known orders, no fixed setup charge and a constant price per slot. For a given order path and promise, advance knowledge gives a lower bound on the procurement needed by a dispatcher who learns orders as they arrive.
+
+Let $\parset$ partition the stores into contractual accounts. For $B\in\parset$, let $D_B=\sum_{i\in B}D_i$ and $a_B=\fl{pD_B}$. A hard promise requires $\sum_{i\in B,t}y_{it}\leq a_B$ for each account. Define
+\begin{equation}
+ E(\parset)=\min\left\{\sum_t e_t:\ \eqref{eq:phys}\ \text{and all accounts comply}\right\}.
+ \label{eq:reserve}
+\end{equation}
+With a price $c$ per extra slot, the most a supplier would pay to replace separate guarantees $\mathcal S$ with a single guarantee $\mathcal N$ is $c\Delta$, where $\Delta=E(\mathcal S)-E(\mathcal N)$, holding its other receipts and costs fixed. This is a private valuation. The buyer may place a separate value on deliveries that the supplier no longer has to make.
+
+\subsection{Which allowances can be used?}
+
+For a set of stores $U$ write $d_{Ut}=\sum_{i\in U}d_{it}$. Even if all stores outside $U$ go unserved on date $t$, the remaining shortage $\pos{\ell_t-d_{U^ct}}$ must fall inside $U$ or be covered by reserve. Call the sum of these forced losses $F(U)$. Let $\mathcal U(\parset)$ be all unions of whole accounts, including the empty set.
+
+\begin{prop}[Dated cost of a guarantee]\label{prop:cut}
+For fixed requests and daily shortages,
+\begin{equation}
+ E(\parset)=\max_{U\in\mathcal U(\parset)}
+ \left\{ F(U)-\sum_{B\in\parset:\, B\subseteq U}a_B\right\},
+ \qquad F(U)=\sum_t\pos{\ell_t-d_{U^ct}}.
+ \label{eq:cut}
+\end{equation}
+Combining accounts weakly reduces the minimum reserve. If
+\begin{equation}
+ F(U)\leq\sum_{i\in U} a_i
+ \qquad\text{for every nonempty proper subset of stores }U,
+ \label{eq:slack}
+\end{equation}
+then $E(\parset)=[L-\sum_{B\in\parset} a_B]_+$ for \emph{every} partition.
+\end{prop}
+
+The proof in Appendix~\ref{app:proof} uses the maximum-flow minimum-cut theorem. A merger both removes candidate sets from the maximum and increases the allowance of some remaining sets. Condition~\eqref{eq:slack} eliminates the first channel. It also supplies a check that depends only on daily volumes and shortages. The identities of the customers who actually went short are unnecessary.
+
+It would be insufficient to check only that the store-level reserve equals the aggregate lower bound. Suppose three stores each order 75 units, one store per day. Shortages are $(1,2,1)$. At 98 percent each store may miss one. The minimum reserve is one, exactly the difference between four shortages and three allowances. Merging the first and third stores creates an extra allowance. It is useless on day two, when the second store alone orders. The aggregate bound falls to zero while the actual requirement remains one.
+
+\subsection{What does the score reveal about procurement?}
+
+The shipment example reprices a completed delivery record. The capacity model allows the supplier to reorganize that record. For any assignment made without reserve under \eqref{eq:phys}, define $R_N=[L-\fl{pD}]_+$ and $C=E(\mathcal S)-[L-A]_+$. Here $C$ measures the extra purchases forced solely by the dates of the requests.
+
+\begin{cor}[Settlement and procurement]\label{cor:link}
+For the same requests, losses and feasible delivery technology,
+\begin{align}
+ R-R_N
+ &=\underbrace{R-E(\mathcal S)}_{\text{avoidable by reallocation}}
+  +\underbrace{E(\mathcal S)-E(\mathcal N)}_{\text{capacity premium}}, \label{eq:bridge}\\
+ R-E(\mathcal S)&=\min\{R,U\}-C\ \geq 0.\nonumber
+\end{align}
+The rounding term in \eqref{eq:decomp} is a lower bound on the capacity premium. The observed reduction in excess misses is an upper bound.
+\end{cor}
+
+\begin{proof}
+A common account can use any day's reserve, so $E(\mathcal N)=R_N$. A dispatcher with foresight could always supply exactly the $R$ excess misses on their original dates. This gives $E(\mathcal S)\le R$. Substituting $L-A=R-U$ yields the second line. Since $C\ge0$, at most the offset component of the accounting reduction can be recovered by reallocation alone.
+\end{proof}
+
+The bounds have different information requirements. Observing misses and account sizes identifies the score change under a chosen target. It does not show which missed requests could have been reassigned before cutoff. A dated opportunity set is needed to price that option. In particular, a year of completed deliveries to different countries gives no reason to assume that shipments could have been reassigned across them.
+
+\subsection{Scale, indivisibility and spare supply}
+
+Let $s=\fl{pD}-L$ denote regular supply in excess of the minimum required for a single account. For an arbitrary partition define $G(\parset)=\fl{pD}-\sum_{B\in\parset}\fl{pD_B}$. Under \eqref{eq:slack}, the premium over a common account becomes
+\begin{equation}
+ E(\parset)-E(\mathcal N)
+ =\pos{G(\parset)-s}-\pos{-s}
+ =\pos{G(\parset)-\max\{s,0\}} .
+ \label{eq:buffer}
+\end{equation}
+At $s=0$, a firm with $m$ accounts loses one usable allowance each time the discarded fractions add up to a whole unit. Thus
+\begin{equation}
+ G(\parset)=\left\lfloor\sum_{B\in\parset}\{pD_B\}\right\rfloor
+ \in\{0,\ldots,m-1\},
+ \label{eq:residues}
+\end{equation}
+where $\{x\}=x-\fl{x}$. If regular supply is below even the pooled minimum, the supplier must first cover the common deficit. The premium for separate accounts remains $G$. On the other side of the threshold each extra regular unit eliminates one unit of the premium until it reaches zero, provided the calendar condition continues to hold.
+
+For a fixed $m$, the premium per requested unit is bounded by $(m-1)/D$. More volume per account drives that bound toward zero. Expansion through new accounts with similar volumes need not do so. To obtain a scale benchmark, suppose $p=1/q$ and each account total modulo $q$ is independently uniform on $\{0,\ldots,q-1\}$. The pooled residue is then uniform as well, so
+\begin{equation}
+ \mathbb E[G(\parset)]=(m-1)\frac{q-1}{2q}.
+ \label{eq:uniform}
+\end{equation}
+For $q=50$ the increment is 0.49 units per additional account. This is an expectation over hypothetical order quantities. Repeated package sizes can invalidate the benchmark completely. When every account orders multiples of 50 the premium at the boundary is zero. When units are divisible the rounding term vanishes, although the timing of requests can still bind.
+
+The mechanism has a narrow empirical implication. If a large warehouse reports substantial per-case savings on already large accounts, the rounding channel alone is unlikely to explain them. It predicts a cost measured in a few units per settlement, with the largest proportional effect on small accounts and short review periods. The next section evaluates the size of that prediction.

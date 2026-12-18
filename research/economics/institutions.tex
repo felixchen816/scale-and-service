@@ -1,0 +1,45 @@
+\section{What a distributor promises}\label{sec:institution}
+
+\subsection{The contracting unit}
+
+Three publicly filed agreements illustrate the choices a buyer has to make. The 2011 master agreement between Unified Foodservice Purchasing Co-op and McLane computes a case-based fill rate separately for each distribution center and Yum! concept. Outlets of a concept served by the same center enter a common calculation. The contract counts several kinds of warehouse, purchasing and delivery errors, specifies exclusions, and evaluates punctuality separately \citep{ufpc}. It provides a concrete example in which an outlet can receive imperfect service even though the relevant group meets its commitment.
+
+The agreement between Whole Foods Market Distribution and United Natural Foods requires weekly reporting by distribution center. After a run of failures, a payment to affected locations depends on a dollar shortfall. Material rates are redacted \citep{wholefoods}. This illustrates two additional margins. The beneficiary of a payment may be smaller than the group used to trigger it, and the denominator can be value rather than physical cases. The agreement between Jamba Juice and Southwest Traders sets a 99.5 percent fill standard, distinguishes it from punctuality and complete orders, and provides for quarterly performance review and remedies after repeated failures \citep[section 8]{jamba}.
+
+These examples establish that the account, denominator and settlement horizon are contractual choices. They are a purposive sample of historical agreements. They do not measure the prevalence of a term or describe the current policy of any firm in the retail experiment. The model isolates a volume guarantee with a fixed denominator. It omits substitutions, force majeure clauses, negotiated exceptions and the option to terminate a relationship. Each omission limits how far a price from the model can travel.
+
+\subsection{What can be inferred from company accounts?}
+
+A common empirical approach to scale would relate expenses to network size. Table~\ref{tab:firms} shows why that approach is fragile here. I match each expense $C_t$ to the revenue $S_t$ of the business that incurs it. With $r_t=C_t/S_t$, the difference between the actual change and the change at the old expense share is
+\begin{equation}
+  C_1-C_0-r_0(S_1-S_0)=S_1(r_1-r_0).
+  \label{eq:shares}
+\end{equation}
+The right-hand side is an accounting residual. Changes in product prices, the mix of fulfillment channels, or the boundary of consolidation can move it with no change in cost per delivery.
+
+\begin{table}[htbp]\centering
+\caption{Network size and the expense share within each reporting business}
+\label{tab:firms}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & & End sites & \multicolumn{2}{c}{Expense share (\%)} & Change\\
+\cmidrule(lr){4-5}
+Company & Expense & (latest) & Previous & Latest & (bp)\\
+\midrule
+Mixue & Transport &59,823&3.136&2.981&$-15.43$\\
+Guming & Cost of sales &13,554&69.430&66.995&$-243.53$\\
+McDonald's & Food and paper &45,356&30.617&31.022&$40.42$\\
+Yum China & Food and paper &18,101&31.800&31.298&$-50.17$\\
+Walmart & Cost of sales &10,955&75.867&75.791&$-7.65$\\
+Target & Fulfillment &1,995&7.149&7.187&$3.88$\\
+\bottomrule
+\end{tabular*}
+\notes{Site counts are systemwide at year-end. Food and paper uses only company-operated sales. Target includes supply chain and digital fulfillment. Changes use unrounded shares in basis points. The first four firms report for December 2024 and 2025. The latest retail years ended January 31, 2026, labeled FY2026 by Walmart and FY2025 by Target. The replication data retain three years per firm. Sources are the company reports listed after the references.}
+\end{table}
+
+Mixue's 2025 transport bill rose 28.5 percent as revenue rose 35.2 percent. Applying the old ratio to the new revenue would have produced a bill RMB 51.8 million higher. Yet its total cost of sales rose by 132 basis points relative to revenue. At Guming, the prospectus provides a closer measure of the physical mechanism. In the first nine months of 2024, nine warehouses serving more than 500 stores per month on average had monthly warehousing and logistics costs per store nine percent lower than thirteen smaller warehouses \citep[p.~160]{ipo}. Warehouse maturity, route length and local volumes may sort facilities into these groups. The comparison cannot price the 501st store.
+
+Ownership creates a second problem. McDonald's added 1,879 restaurants in 2025 while its company-operated count fell from 2,045 to 2,039. The company's food and paper costs cover a business representing only 4.5 percent of locations at year-end. The corresponding share at Yum China was 83.2 percent. A ratio using systemwide openings and company food purchases would conflate changes in scale with changes in who buys the inputs.
+
+Finally, Walmart's cost of sales includes merchandise as well as transport, whereas Target's narrower fulfillment line includes outbound shipping and fulfillment labor. Target's expense fell by \$87 million while its share of net sales rose. Across the six firms, the public accounts reveal neither which stores share a guarantee nor how much unused allowance each has. I therefore turn to a design that varies the grouping directly, holding the underlying records fixed.

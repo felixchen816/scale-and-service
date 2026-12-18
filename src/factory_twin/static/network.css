@@ -1,0 +1,101 @@
+#networkEditor{width:1250px}
+#detail{width:980px}
+#detailBody td{min-width:76px}
+.nOverview,.nDetail{display:grid;grid-template-columns:1fr 1.18fr;gap:18px}
+.nDetail{grid-template-columns:1.28fr 1fr}
+.nControls{padding:12px 18px;font-size:.94rem;gap:16px}
+.nControls input,#nJump{width:68px;padding:7px 8px;margin:0 3px}
+.nControls label{font-weight:550}
+#networkHelp{margin-left:auto}
+#network .matrix .scroll{flex-grow:1}
+#network .matrix td{padding-block:6px}
+#network .hero h2{max-width:60%;text-wrap:balance}
+.netHero p{max-width:61%;text-wrap:pretty}
+#network .active{background:var(--wash);box-shadow:inset 3px 0 var(--accent)}
+#volume td,#volume th{padding:10px 9px}
+#volume tr>:nth-child(n+3){text-align:right}
+#volume .link{min-height:28px}
+.miniBar{display:inline-block;width:3vw;height:6px;background:#dfe8e7;border-radius:4px;vertical-align:middle;margin-right:8px;overflow:hidden}
+.miniBar i{height:100%;display:block;background:#268178}
+#scaleNote,#pooling{margin-top:auto}
+.mix{display:flex;width:100%;border-radius:5px;height:13px;overflow:hidden;margin-bottom:10px}
+.c0{background:#087567}
+.c1{background:#50afa1}
+.c2{background:#46769d}
+.c3{background:#df963b}
+.c4{background:#ab7859}
+.costLine{font-size:.92rem;padding:5px 0;gap:8px}
+.costLine i{width:10px;height:10px;border-radius:3px}
+.costLine span{margin-left:auto}
+.costLine b{text-align:right;min-width:74px}
+.totalLine{margin-top:5px;border-top:1px solid var(--line);font-weight:600;padding-top:9px}
+#ledger th{text-transform:capitalize}
+#netFind{width:228px}
+.audit{overflow-wrap:anywhere}
+@media(min-width:981px) and (max-width:1230px){
+  header .wrap{gap:16px}
+  nav{gap:12px}
+  nav button{font-size:.85rem}
+  #network .matrix td,#network .matrix th{font-size:.82rem;padding-inline:5px}
+  .miniBar{display:none}
+}
+@media(max-width:1100px){
+  .nDetail{grid-template-columns:1fr 1fr}
+  .nControls{gap:10px}
+}
+@media(max-width:980px){
+  .nOverview,.nDetail{grid-template-columns:1fr}
+  .miniBar{width:80px}
+  nav button{font-size:.88rem}
+}
+@media(max-width:660px){
+  nav{display:grid;grid-template-columns:1fr 1fr;height:auto;gap:0 14px;padding-top:4px}
+  nav button{justify-content:flex-start;min-height:34px}
+  .nOverview,.nDetail{gap:12px}
+  .nControls{gap:9px;padding:10px 12px}
+  .nControls label{font-size:.88rem}
+  .nControls input{width:52px;padding:6px}
+  .nControls #dTarget{width:59px}
+  .miniBar{display:none}
+  #network .matrix tr>:nth-child(2){display:none}
+  #network .matrix th,#network .matrix td{font-size:.82rem;padding-inline:4px}
+  #network .hero h2{max-width:72%}
+  #network .hero p{max-width:85%}
+  .netHero{background-position:right top 43px}
+  #volume td,#volume th{font-size:.82rem;padding-inline:6px}
+  #volume tr>:nth-child(4){display:none}
+  .costLine b{min-width:60px}
+  #network .tools select{width:100%}
+  .costLine{gap:5px}
+  #networkHelp{margin-left:0}
+}
+#growthTest input{max-width:92px}
+.nControls{gap:12px}
+.nControls input{width:62px}
+@media(min-width:1200px) and (max-width:1420px){
+  .nControls{font-size:.87rem;gap:11px;padding-inline:14px}
+  .nControls button{font-size:.86rem}
+}
+@media(max-width:660px){
+  .nControls{gap:8px}
+  .nControls input{width:55px}
+  #network .hero p{max-width:72%}
+}
+.printNetwork{display:none}
+#stockCard{max-height:38vh}
+#stockCard th{position:sticky;top:0}
+#stockCard tr:has(.shortage){background:#fff0d6}
+@media print{
+  .printNetwork{display:block}
+  #network .nControls,#network #ledger,#nCompare,#netStale,#scaleCsv,#costDetail{display:none!important}
+  #network .nOverview,#network .nDetail{grid-template-columns:1fr 1.16fr;gap:8px}
+  #network .nDetail{grid-template-columns:1.26fr 1fr}
+  #network .hero h2,#network .hero p{width:100%;max-width:none}
+  #network .matrix td,#network .matrix th,#volume td,#volume th{font-size:.92rem;padding:3px 4px}
+  #volume .link{min-height:18px}
+  .mix{margin-bottom:3px;height:7px}
+  .costLine{padding-block:3px}
+  #network .card,#network .notice{padding:7px 10px}
+  .miniBar{display:none}
+  #network .matrix tr>:nth-child(2),#volume tr>:nth-child(4){display:table-cell}
+}

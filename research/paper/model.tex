@@ -1,0 +1,136 @@
+\clearpage
+\section{Model I. How Many Stores Can Fall Below the Target?}
+\subsection{Assumptions and justifications}
+
+\textbf{Assumption 1.} We count whole units of a common processing resource. Each requested unit consumes one slot. \textit{Justification.} The dispatcher can choose which order to process at a bottleneck. A shoe cannot replace a drink ingredient. In the sales experiment we share processing slots across products. For product-specific shortages we must restrict the eligible requests.
+
+\textbf{Assumption 2.} An unfilled request expires at its cutoff. Each unit is counted at most once. \textit{Justification.} This makes a promise measurable. A late shipment cannot repair an earlier on-time service rate. A calculation of how many extra units would have been sufficient is retrospective unless the reserve was available before the cutoff.
+
+\textbf{Assumption 3.} All active stores face the same threshold $q$, with equality sufficient. \textit{Justification.} A uniform threshold allows us to isolate differences caused by volume and timing. For different contracts replace $q$ by $q_i$ throughout the store constraints. We exclude stores with zero total requests from rate calculations.
+
+\begin{center}
+\captionof{table}{Variables used in both allocation models.}
+\small
+\begin{tabularx}{0.96\linewidth}{@{}lL@{}}
+\toprule
+Symbol&Meaning\\
+\midrule
+$n,T$ & Number of active stores and number of dispatch days\\
+$d_{it},\,d_i,\,D$ & Units requested at store $i$ on day $t$, over the period at $i$, and in total\\
+$x_{it},\,x_i,\,L$ & Unserved units by store and day, store total, and chain total before reserve\\
+$q,p$ & Required fill fraction and allowed loss fraction $p=1-q$\\
+$a_i,b_i$ & Most losses allowed, $\lfloor p d_i\rfloor$, and first failing loss, $a_i+1$\\
+$F,f_i,H$ & Chain fill, store fill, and number of stores below $q$\\
+$L_t,e_t$ & Planned shortfall on day $t$ and additional units supplied that day\\
+$E,K$ & Total additional units over the horizon and maximum extra units on one day\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Two ways of measuring service}
+For $0<q\leq 1$, the service measures are
+\begin{equation}
+ f_i=1-\frac{x_i}{d_i},\qquad
+ F=\frac{\sum_i d_i f_i}{D}=1-\frac{L}{D},\qquad
+ H=\sum_i \mathbf{1}\{x_i\geq b_i\}.
+ \label{eq:rates}
+\end{equation}
+The chain average $F$ weights a store by the number of units it requests. The count gives each store one vote. Even if $F=q$ exactly, a store that is one unit short receives the same failing grade as a store that is twenty units short. We will also use the minimum $f_i$ and the mean of the lowest $\lceil n/10\rceil$ rates.
+
+\clearpage
+\subsection{Finding the largest and smallest possible counts}
+For a list of positive integer weights $w$, let $P(B,w)$ be the largest number of its smallest entries whose sum does not exceed $B$. We allow the empty selection. Define $s_i=\lceil qd_i\rceil=d_i-a_i$, the number of deliveries needed for store $i$ to pass.
+
+\textbf{Proposition 1.} If only $d_1,\ldots,d_n$ and $L$ are fixed and each store may be short anywhere from 0 to $d_i$ units, then the two endpoints
+\begin{equation}
+ \boxed{\quad n-P(D-L,s)\ \leq\ H\ \leq\ P(L,b)\quad}
+ \label{eq:bounds}
+\end{equation}
+are attainable. Neither endpoint assumes that stores are equally large.
+
+\textit{Proof.} To cause $k$ failures we need at least the sum of the $k$ smallest $b_i$. Give those stores exactly their first failing loss for the largest feasible $k$. Any remaining losses can be assigned up to the stores' physical capacities because $L\le D$. They cannot produce an additional failure, since that would contradict maximality. For the other endpoint start with the $D-L$ available deliveries. Make the largest possible number of stores pass by serving those with the smallest $s_i$ first. Complete the allocation in the same manner. No additional pass is possible. Each calculation is the offline unit-profit packing rule \cite{knapsack} applied to a different budget. \hfill$\square$
+
+For the March quantities used below, $D=11{,}807$ and $L=236$. The 38 smallest failure thresholds sum to 226, while the 39 smallest sum to 239. Thus at most 38 stores can fail. The stores together tolerate only 215 losses. All 40 cannot pass, but we can place the remaining 21 losses at the store requesting 778 units. Hence the lower bound is one.
+
+\subsection{The cost of making a separate promise}
+After an assignment, the number of its missing units that would have to be restored to make every store pass is
+\begin{equation}
+ R(x)=\sum_i(x_i-a_i)^+
+       =L-\sum_i a_i+\sum_i(a_i-x_i)^+,\qquad z^+=\max(0,z).
+ \label{eq:repair}
+\end{equation}
+With unrestricted assignment we first exhaust each store's allowance, so the minimum is $E_0=(L-\sum_i a_i)^+$. When $L=\lfloor pD\rfloor$,
+\begin{equation}
+ E_0=\lfloor pD\rfloor-\sum_i\lfloor p d_i\rfloor
+     =\left\lfloor\sum_i\{p d_i\}\right\rfloor\le n-1,
+ \label{eq:round}
+\end{equation}
+where $\{u\}$ denotes the fractional part. Splitting one store into two without changing total demand adds zero or one unit to $E_0$. For example, a store requesting 100 units may lose two. If the same orders come from stores requesting 40 and 60, they can lose only one between them. The distinction between adding customers to an existing store and adding stores now has a measurable cost.
+
+\clearpage
+\section{Model II. When Must Capacity Be Available?}
+\subsection{Meeting a target at the end of the period}
+
+The factory may lack capacity on a day when some stores have no orders. We cannot assign a shortage to a store that did not place an order. Let the original shortage on each day be $L_t\leq\sum_i d_{it}$. We allow $e_t$ units of same-day reserve. For clarity write $y_{it}$ for losses \emph{after} reserve. We solve
+\begin{align}
+ \min\ & E=\sum_t e_t \nonumber\\[-2pt]
+ \text{subject to }&
+ \sum_i y_{it}+e_t=L_t,\quad 0\le y_{it}\le d_{it},\quad
+ \sum_t y_{it}\le a_i,\qquad y_{it},e_t\in\mathbb Z_{\ge0}.
+ \label{eq:terminal}
+\end{align}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1.5cm, every node/.style={font=\small},
+ v/.style={draw=ink,rounded corners=2pt,minimum width=1.65cm,minimum height=.76cm,fill=ink!4},
+ a/.style={-{Stealth[length=2mm]},thick,draw=sea}]
+\node[v] (s) at (0,0){Source};
+\node[v] (d1) at (3.9,1){Day 1};
+\node[v] (d2) at (3.9,-1){Day 2};
+\node[v] (i1) at (9,1){Store 1};
+\node[v] (i2) at (9,-1){Store 2};
+\node[v] (e) at (12.9,0){Sink};
+\draw[a] (s) -- node[above]{$L_1$} (d1);
+\draw[a] (s) -- node[below]{$L_2$} (d2);
+\draw[a] (d1) -- node[above]{$d_{11}$} (i1);
+\draw[a] (d2) -- node[below]{$d_{22}$} (i2);
+\draw[a] (d1) -- node[pos=.22,fill=white,inner sep=1.2pt]{$d_{21}$} (i2);
+\draw[a] (d2) -- node[pos=.22,fill=white,inner sep=1.2pt]{$d_{12}$} (i1);
+\draw[a] (i1) -- node[above]{$a_1$} (e);
+\draw[a] (i2) -- node[below]{$a_2$} (e);
+\end{tikzpicture}
+\captionof{figure}{Sending one unit of flow assigns one tolerable loss to a store on a particular date. Each label is an upper bound. Source capacity left unused must be supplied as reserve.}
+\end{center}
+
+By construction, every feasible assignment of losses gives a feasible flow. Conversely, every integral flow determines $y_{it}$ on the middle edges and $e_t$ on the unused portion of the source edges. Integer capacities permit an integral maximum flow \cite{ford}. If its value is $M$, the exact reserve is $E_{\rm end}=\sum_t L_t-M$. This also explains why $E_{\rm end}\geq E_0$.
+
+\subsection{Meeting the target after every dispatch}
+
+A stricter contract asks whether a store has met the target from day one through \emph{today}. It permits a bad day if earlier performance was sufficiently good. Write $a_{it}=\lfloor p\sum_{u\leq t}d_{iu}\rfloor$. Replace each store node by a chain of dated nodes. Day $t$ sends its losses to node $(i,t)$. This node sends all accumulated losses to $(i,t+1)$ through an edge of capacity $a_{it}$, or to the sink on the final day. Flow conservation gives
+\begin{equation}
+ \sum_{u\leq t}y_{iu}\le a_{it}\qquad \text{for every }i,t.
+ \label{eq:prefix}
+\end{equation}
+Only the record of losses moves forward. No physical delivery is postponed. The same flow argument gives $E_{\rm cum}\ge E_{\rm end}$. The final date of (\ref{eq:prefix}) is precisely the store constraint in (\ref{eq:terminal}).
+
+\textbf{Why the dates matter.} Consider 14 repetitions of a two-day pattern. Store A orders 49 units on the first day and B orders one on the second. Suppose a single slot is missing every second day. All 14 shortages fall on B, which has only 14 requests and cannot lose one at 98\%. We must buy 14 slots. Reverse the order of the days in every pair, leaving shortages on even days. Now A can absorb 13 of the losses on its 686 requests. One extra slot is sufficient, even under the cumulative test.
+
+\clearpage
+\subsection{Sizing a daily reserve}
+A factory can agree to supply 21 additional units over a month yet be unable to supply nine tomorrow. To find the smallest daily limit $K$, let $m_t(K)=(L_t-K)^+$. These losses must be assigned even if all available reserve is used.
+
+\textbf{Proposition 2.} For either contract, $K$ is feasible if and only if a flow with source capacities $m_t(K)$ saturates all the source edges. At the smallest such $K$, we can also attain the minimum total $E$.
+
+\textit{Proof.} Any feasible allocation under the limit assigns at least $m_t(K)$ losses on date $t$. Removing paths in excess of this amount leaves a feasible flow of the stated size. Conversely, a saturating flow permits us to serve all other requests with at most $K$ extra units on each date. Restore the original capacities $L_t$ and augment this flow to a maximum using simple paths in the residual graph. No such path returns to the source. Thus flow already sent on each source edge cannot decrease. The resulting maximum flow attains the least total reserve while retaining the daily limit. \hfill$\square$
+
+Feasibility is monotone in $K$, so we search the integers from zero to $\max_t L_t$ by bisection. We save the actual daily assignments and check every constraint. With a fixed fee $r$ per unit of daily standby capacity over the contract and a usage charge $c$ per extra unit, the minimum bill is $rK+cE$ for nonnegative rates. This conclusion requires interchangeable processing slots, a constant daily limit and no separate setup cost each time the reserve is activated.
+
+\subsection{Three rules a dispatcher can use without future orders}
+
+The flow model provides a benchmark once the period is known. In the following rules, the dispatcher sees today's requests and shortage before committing today's deliveries. Let $D_t=\sum_i d_{it}$ and $X_i$ denote losses at store $i$ through the preceding dispatch.
+
+\textbf{Daily proportion.} For $D_t>0$, calculate each store's exact share $d_{it}(D_t-L_t)/D_t$ of available deliveries. Round down, then distribute the remaining units in descending order of the fractional remainders. Lower store codes receive deliveries first in a tie. The next day the calculation starts again.
+
+\textbf{Carry forward.} Assign one loss at a time. Among stores with requests still available today, choose the largest value of $p\sum_{u\le t}d_{iu}-X_i-y_{it}$, breaking ties in favor of a loss at the higher store code. Update the value after each assignment. This priority is related to cumulative rounding \cite{rounding} and the largest-deficit method of Cembrano et al. \cite{online}. Here a store can receive several losses in one round, limited by orders on that date. Their guarantees do not automatically apply.
+
+\textbf{Protect each day.} Apply the preceding rule until the highest available value is less than one. At that point every further loss would break a store's cumulative promise. Supply the rest of the shortage using same-day reserve. No future order is needed to make this decision. The rule presumes sufficient emergency capacity. We test its cost against the flow benchmark.

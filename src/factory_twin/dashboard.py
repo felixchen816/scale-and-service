@@ -1,13 +1,16 @@
-"""Static dashboard generation for factory twin scenario results."""
+"""Static dashboard generation for factory scenario results."""
 
 from html import escape
 from pathlib import Path
 
+from factory_twin import APP_NAME
 from factory_twin.chart import (
     build_completed_trend_svg,
+    build_queue_trend_svg,
     build_stage_queue_svgs,
     build_total_wip_svg,
 )
+from factory_twin.improvement_plan import describe_trial
 
 
 def build_dashboard_html(rows, best):
@@ -25,7 +28,7 @@ def build_dashboard_html(rows, best):
             "<head>",
             '<meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
-            "<title>Adaptive Factory Digital Twin</title>",
+            f"<title>Factory simulation · {escape(APP_NAME)}</title>",
             f"<style>{_styles()}</style>",
             "</head>",
             "<body>",
@@ -33,16 +36,19 @@ def build_dashboard_html(rows, best):
             '<section class="header">',
             "<div>",
             "<p>Factory Simulation Dashboard</p>",
-            "<h1>Adaptive Factory Digital Twin</h1>",
+            f"<h1>{escape(APP_NAME)}</h1>",
             "<span>Scenario comparison, bottleneck diagnosis, and improvement planning.</span>",
             "</div>",
-            f'<strong class="status">Best Scenario: {escape(best_name)}</strong>',
+            f'<strong class="status">Best Scenario (matched): {escape(best_name)}</strong>',
             "</section>",
             '<section class="metrics">',
             _metric("Scenarios", total_scenarios),
             _metric("Best Completed", best_completed),
             _metric("Best Total WIP", _format_number(best_wip)),
-            _metric("Best Completion Rate", _format_percent(best.get("completion_rate", 0) if best else 0)),
+            _metric(
+                "Best Completion Rate",
+                _format_percent(best.get("completion_rate", 0) if best else 0),
+            ),
             "</section>",
             '<section class="decision-band">',
             "<h2>Decision Snapshot</h2>",
@@ -56,6 +62,7 @@ def build_dashboard_html(rows, best):
             '<section class="panel">',
             "<h2>Model Assumptions</h2>",
             _assumptions_list(),
+            _calibration(scenario_rows),
             "</section>",
             '<section class="panel">',
             "<h2>Limitations</h2>",
@@ -64,16 +71,34 @@ def build_dashboard_html(rows, best):
             "</section>",
             '<section class="panel">',
             "<h2>Scenario Comparison</h2>",
+            (
+                "<p>Only the baseline and matched capacity changes compete on completed units. "
+                "Ties favor lower total WIP and then a smaller peak queue.</p>"
+            ),
+            '<div class="table-wrap" role="region" aria-label="Scenario comparison" tabindex="0">',
             _comparison_table(scenario_rows, best_name),
+            "</div>",
             "</section>",
             '<section class="panel">',
             "<h2>Recommended Improvements</h2>",
+            (
+                "<p>Each row tests changes against that row’s own demand, horizon, outages and scheduled durations. "
+                "Costs and values use abstract score points. Freight is excluded.</p>"
+            ),
+            '<div class="table-wrap" role="region" aria-label="Improvement comparison" tabindex="0">',
             _improvement_table(scenario_rows),
+            "</div>",
+            *[_audit(row) for row in scenario_rows],
             "</section>",
             '<section class="chart-grid">',
             _dashboard_chart(
                 "Best Scenario Total WIP",
-                build_total_wip_svg(best.get("queue_history", []) if best else [], 520, 260),
+                build_total_wip_svg(
+                    best.get("queue_history", []) if best else [],
+                    520,
+                    260,
+                    best.get("in_service_history") if best else None,
+                ),
             ),
             _dashboard_chart(
                 "Best Scenario Throughput",
@@ -112,19 +137,51 @@ def _comparison_table(rows, best_name):
         body.append(
             f"<tr{best_class}>"
             f"<td>{escape(row['scenario'])}</td>"
+            f"<td>{escape(row.get('comparison_reason', ''))}</td>"
+            f"<td>{row.get('arrivals', 0)}</td>"
             f"<td>{row['completed']}</td>"
             f"<td>{_format_percent(row['completion_rate'])}</td>"
             f"<td>{_format_number(row['throughput_per_hour'])}</td>"
             f"<td>{_format_number(row['total_wip'])}</td>"
+            f"<td>{sum(row.get('in_service', {}).values())}</td>"
             f"<td>{escape(row['queue_bottleneck'])}</td>"
+            f"<td>{row.get('largest_final_queue', 0)}</td>"
+            f"<td>{row.get('largest_max_queue', 0)}</td>"
+            f"<td>{_format_number(row.get('line_capacity_per_hour', 0))}</td>"
             "</tr>"
         )
     return (
-        "<table>"
-        "<thead><tr><th>Scenario</th><th>Completed</th><th>Completion</th>"
-        "<th>Throughput/hr</th><th>Total WIP</th><th>Queue Bottleneck</th></tr></thead>"
+        '<table class="comparison">'
+        "<thead><tr><th>Scenario</th><th>Comparison</th><th>Released</th><th>Completed</th><th>Completion</th>"
+        "<th>Throughput/hr</th><th>Total WIP</th><th>In service</th><th>Largest final queue</th>"
+        "<th>Final size</th><th>Peak size (all stages)</th><th>Nominal capacity/hr</th></tr></thead>"
         f"<tbody>{''.join(body)}</tbody>"
         "</table>"
+    )
+
+
+def _calibration(rows):
+    for row in rows:
+        if row.get("calibration"):
+            return (
+                f"<p>{escape(row['calibration'])} "
+                f'<a href="{escape(row["source"])}">Tesla quarterly update</a></p>'
+            )
+    return ""
+
+
+def _audit(row):
+    changes = row.get("improvement_options", []) + row.get("demand_experiments", [])
+    items = [
+        describe_trial(option) + (" Unranked demand experiment." if not option["matched"] else "")
+        for option in changes
+        if "input_diff" in option
+    ]
+    if not items:
+        return ""
+    return (
+        f"<details><summary>{escape(row['scenario'])} · inputs and results</summary>"
+        f"{_bullet_list(items)}</details>"
     )
 
 
@@ -135,7 +192,7 @@ def _improvement_table(rows):
         body.append(
             "<tr>"
             f"<td>{escape(row['scenario'])}</td>"
-            f"<td>{escape(best_improvement.get('summary', 'No change needed.'))}</td>"
+            f"<td>{escape(best_improvement.get('summary', 'No tested output gain.'))}</td>"
             f"<td>{best_improvement.get('completed_gain', 0)}</td>"
             f"<td>{_format_number(best_improvement.get('benefit_per_cost', 0))}</td>"
             f"<td>{_format_number(best_improvement.get('net_value', 0))}</td>"
@@ -154,11 +211,8 @@ def _improvement_table(rows):
 def _chart_panels(rows):
     panels = []
     for row in rows:
-        stage = row["queue_bottleneck"]
-        svg = build_stage_queue_svgs(row.get("queue_history", [])).get(
-            stage,
-            "",
-        )
+        stage = row.get("chart_station", row["queue_bottleneck"])
+        svg = build_queue_trend_svg(row.get("queue_history", []), stage)
         panels.append(
             '<section class="chart-panel">'
             f"<h2>{escape(row['scenario'])}</h2>"
@@ -174,15 +228,20 @@ def _executive_summary(rows, best):
         return "<p>No scenario data available.</p>"
 
     best_improvement = best.get("best_improvement") or {}
-    matching_count = sum(1 for row in rows if row.get("matching_scenario"))
+    action = "No tested intervention increased output."
+    if best_improvement:
+        action = (
+            f"{escape(best_improvement['summary'])} "
+            f"The matched trial added {best_improvement['completed_gain']} simulated completions."
+        )
+    excluded = sum(not row.get("matched", True) for row in rows)
     return (
         "<p>"
-        f"The best scenario is <strong>{escape(best['scenario'])}</strong>, "
+        f"The selected matched scenario is <strong>{escape(best['scenario'])}</strong>, "
         f"with {_format_percent(best['completion_rate'])} completion, "
         f"{_format_number(best['throughput_per_hour'])} parts/hour, and "
         f"{_format_number(best['total_wip'])} total WIP. "
-        f"The top follow-up action is {escape(best_improvement.get('summary', 'No change needed.'))} "
-        f"{matching_count} scenario(s) already match a recommended improvement."
+        f"{action} Exploratory scenarios excluded from selection · {excluded}."
         "</p>"
     )
 
@@ -194,8 +253,8 @@ def _decision_snapshot(best):
     best_improvement = best.get("best_improvement") or {}
     items = [
         ("Selected scenario", best["scenario"]),
-        ("Primary bottleneck", best["queue_bottleneck"]),
-        ("Recommended action", best_improvement.get("summary", "No change needed.")),
+        ("Primary bottleneck (nominal)", best.get("bottleneck_machine", best["queue_bottleneck"])),
+        ("Recommended action", best_improvement.get("summary", "No tested output gain.")),
         ("Completion rate", _format_percent(best["completion_rate"])),
     ]
     return "".join(_decision_item(label, value) for label, value in items)
@@ -212,7 +271,8 @@ def _decision_item(label, value):
 
 def _assumptions_list():
     assumptions = [
-        "Arrivals use a fixed average rate during the simulation window.",
+        "Arrivals use a fixed average rate unless a schedule overrides it. Only whole jobs enter.",
+        "FIFO 2.0 counts waiting and in-service units in WIP. Queue charts count waiting only.",
         "Each machine processes one part at a time unless parallel units are configured.",
         "Queues are tracked in front of each stage and parts move in route order.",
         "Downtime minutes represent planned unavailable time for a machine.",
@@ -223,7 +283,8 @@ def _assumptions_list():
 def _limitations_list():
     limitations = [
         "The model is deterministic, so it does not yet sample random arrivals or failures.",
-        "Improvement costs are simple scores, not full capital or labor budgets.",
+        "A queue is an observation. A matched trial measures the effect of a specific change.",
+        "Buffers are unlimited. Scheduled durations override base speed, including on faster equipment.",
         "Recommendations identify operational levers but do not schedule implementation work.",
     ]
     return _bullet_list(limitations)
@@ -234,12 +295,7 @@ def _bullet_list(items):
 
 
 def _dashboard_chart(title, svg):
-    return (
-        '<section class="chart-panel">'
-        f"<h2>{escape(title)}</h2>"
-        f"{svg}"
-        "</section>"
-    )
+    return f'<section class="chart-panel"><h2>{escape(title)}</h2>{svg}</section>'
 
 
 def _stage_queue_charts(best):
@@ -251,10 +307,7 @@ def _stage_queue_charts(best):
         return "<p>No queue history available.</p>"
 
     return "".join(
-        '<section class="stage-chart">'
-        f"<h3>{escape(stage)}</h3>"
-        f"{svg}"
-        "</section>"
+        f'<section class="stage-chart"><h3>{escape(stage)}</h3>{svg}</section>'
         for stage, svg in charts.items()
     )
 
@@ -283,6 +336,7 @@ def _styles():
 * { box-sizing: border-box; }
 body {
   margin: 0;
+  line-height: 1.4;
   color: #172026;
   background: #eef3f4;
   font-family: Arial, Helvetica, sans-serif;
@@ -330,7 +384,7 @@ h2 {
   border-radius: 8px;
   color: #1f6f78;
   background: #edf8f9;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .metrics {
   display: grid;
@@ -398,6 +452,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  margin-top: 16px;
 }
 .two-column .panel {
   margin-top: 0;
@@ -409,7 +464,20 @@ ul {
 li {
   margin: 8px 0;
 }
+details { margin-top: 16px; }
+.table-wrap { overflow-x: auto; }
+:focus-visible { outline: 3px solid #155e66; outline-offset: 3px; }
+table.comparison { min-width: 1120px; }
+td:first-child, th:first-child { position: sticky; left: 0; min-width: 96px; max-width: 140px; }
+td:first-child { background: white; }
+td:nth-child(2) { min-width: 180px; }
+.comparison td:nth-child(9) { min-width: 95px; }
+
+summary { cursor: pointer; font-weight: bold; color: #155e66; }
+td, .metric, .decision-item, h2, details { overflow-wrap: anywhere; }
 table {
+  font-variant-numeric: tabular-nums;
+  min-width: 900px;
   width: 100%;
   border-collapse: collapse;
 }
@@ -425,6 +493,7 @@ th {
   background: #f5f8f8;
   font-size: 13px;
 }
+td:nth-child(n+3), th:nth-child(n+3) { text-align: right; }
 tr.row-best td {
   background: #f0f8f5;
   border-bottom-color: #b9d8c8;
@@ -466,7 +535,7 @@ tr.row-best td:first-child {
     align-items: flex-start;
     flex-direction: column;
   }
-  .metrics,
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .chart-grid,
   .two-column,
   .decision-band {
