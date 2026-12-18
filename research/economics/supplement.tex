@@ -1,0 +1,133 @@
+\section{Shipment data and conditional benchmarks}\label{app:source}
+
+The shipment data retain the archived source file unchanged. I use the note identifier, destination country, shipment mode, scheduled delivery date and date delivered to the client. This last date can differ from the date of data entry. Records with the same identifier must agree on the mapped fields. The ten rejected identifiers all have conflicting schedules. A second implementation using the application’s shipment aggregation reproduces the 7,020 eligible records and all 798 delays.
+
+For each destination-year, let $X_j$ count reassigned late shipments in scheduled month and mode cell $j$. Under uniform assignment of $K_j$ late labels among $N_j$ shipments, of which $m_j$ go to the destination,
+\[
+ \Pr(X_j=x)=
+ \frac{\binom{K_j}{x}\binom{N_j-K_j}{m_j-x}}{\binom{N_j}{m_j}}.
+\]
+I multiply the cell probability-generating polynomials and take coefficients to obtain the distribution of $\sum_j X_j$. Applying the positive part after subtracting the destination allowance gives expected excess. Pooled annual excess stays fixed. The same calculation with only annual totals fixed yields expected reductions of 62.59 and 69.37 at 90 and 98 percent. Conditioning additionally on month and mode raises these to 74.37 and 69.80. Across 10,000 joint reallocations with seed 1701, the simulated means are 74.40 and 69.81.
+
+\begin{table}[htbp]\centering
+\caption{Sensitivity to the treatment of arrival dates}
+\label{tab:grace}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Definition & IDs & Late & Reduction at 90\% & At 98\% & Reference at 98\%\\
+\midrule
+Recorded date &7,020&798&125&72&69.80\\
+One day of grace &7,020&727&139&71&69.06\\
+Seven days of grace &7,020&508&133&69&66.83\\
+2007--2014 only &6,399&726&102&64&61.78\\
+\bottomrule
+\end{tabular*}
+\notes{Each reduction compares separate destination-year scores with pooled annual scores. Grace shifts the late indicator while retaining the original scheduled year and month. The last row omits both endpoint years and uses the original date. References preserve scheduled month, year and mode.}
+\end{table}
+
+The recorded schedule may incorporate revisions. There is no dated history of changes. Omitted shipments and incomplete coverage near the endpoints can also affect the distribution. Table~\ref{tab:grace} changes the definition of delay and drops both endpoint years. The reference distribution conditions on realized totals. It is not a model of how delays would change after renegotiation. No country-specific price, product lead time or contractual breach is inferred from this file.
+
+\section{Retail replication and dispatch timing}\label{app:retail}
+
+\subsection{Input definitions and a second sample}
+
+The M5 input consists of 30,490 item--store series and 1,941 daily observations per series. The adapter checks both source files by digest and sums all 59,181,090 item-day entries into 135,870 store--department--day totals. The main windows use days 10--1,913. Days 1,914--1,941 provide a later check on the same stores. The final competition evaluation period is excluded. The code checks the full daily grid, preserves zeros, and reproduces all grouped totals by an independent column-wise pass. Altering the calendar alignment or treating missing items as latent purchases changes the experiment.
+
+For a separate comparison I use the stratified sample of 40 stores and 2,326 products from \citet{data}. I fix the stores with positive sales during February 1--28, 2026 and sum nonreturn sales over March 1--28. An item row can encompass multiple transactions. I count its units once. Of 1,120 store-days in March, 1,102 report a positive sale, three have records but no positive sale, and fifteen have no record. The latter contribute zero observed units. The sample originally motivated the comparison of daily and cumulative rules. It is separate from the M5 records and represents an unnamed retailer.
+
+The 40 stores request 11,807 slots and lose 236 by equation~\eqref{eq:schedule}. Aggregate fill is 98.0012 percent. The sharp undated interval for failed stores runs from one to 38. Direct flow checks permit allocating all 21 unavoidable excesses to any one of the forty. Table~\ref{tab:small} instead imposes the two rules a dispatcher can use without future orders.
+
+\begin{table}[htbp]\centering
+\caption{Which outcome changes when the smaller network has more supply?}
+\label{tab:small}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Shortage & Units missed & Daily $H$ & Daily $R$ & Carry $H$ & Carry $R$\\
+\midrule
+2.00\% &236 &14&75&21&21\\
+1.90\% &224 &14&70&9&9\\
+1.50\% &177 &10&41&0&0\\
+\bottomrule
+\end{tabular*}
+\notes{The service threshold remains 98 percent. The calendar is recalculated at each shortage rate. The first row gives a charge difference of $7h-54g$ between carry and daily. The sign switches at $h/g=54/7$.}
+\end{table}
+
+In the first row the lowest fill rises from 96.20 to 97.80 percent despite seven more failed stores. Store 1006 requests 527 units and can lose ten. Its loss falls from twenty units to eleven. Both outcomes register one failure. Twelve additional regular slots in the second row eliminate the ranking reversal. In the main M5 comparison the corresponding charge difference summed across all periods is $-194h-2{,}623g$ for a common rule. Excluding Hobbies 2, the smallest department, still leaves 171 fewer failures and 1,749 fewer excess units, with 96 reversals among 408 comparisons.
+
+\subsection{Settlement dates, daily protection and foresight}
+
+For the forty stores, full compliance at the end of four weeks requires 21 reserve uses and a daily limit of one. Cumulative compliance through every day requires 23 uses and a limit of nine. With illustrative rates of \$100 per unit of daily limit for four weeks and \$5 per use, the bills are \$205 and \$1,015. Of the \$810 difference, \$800 compensates the supplier for peak capacity. In the main retail comparison, the minimum daily limit for period-end compliance is one in all 476 comparisons. Under cumulative protection the median is four and the range two to seven. Total activations rise from 2,104 to 2,953.
+
+One online rule applies carry forward until the next miss would violate the cumulative guarantee at every store with an available request. It then buys the remaining units. This rule attains the cumulative minimum total and peak in all 476 main comparisons. The finding depends on the feasible set. Pooling products across departments within each store and keeping the sum of daily shortages fixed leaves only 47 of 68 periods with both minima attained. Total use is 261 with either policy. The sum of the 68 separately billed peaks rises from 129 under full information to 150 under the online rule. A \$100 charge for each unit of realized peak implies a maximum gain of \$2,100 from eliminating this difference. This calculation assumes a tariff on realized peaks. Booking capacity in advance under uncertainty is a different problem.
+
+A small counterexample explains the role of information. Three stores in code order request
+\[
+ (26,26,52),\quad (26,26,26),\quad (0,0,52),\quad (0,26,0).
+\]
+Daily shortages are $(2,1,1,1)$. On the first date only the third store can absorb a loss, so one unit must be bought. On the second date the tie rule assigns a loss to the second store. On the third date the third store uses its second allowance. The last date now needs another purchase. Assigning the second date's loss to the first store instead would preserve the second store's allowance and save one unit.
+
+\section{Cost sensitivity and an operational comparison}\label{app:sensitivity}
+
+\begin{table}[htbp]\centering
+\caption{Loss of joint surplus from restricting the payment schedule}
+\label{tab:loss}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$\beta$ & $u$ & Efficient gain & State-specific & Common & Total loss\\
+\midrule
+0 &2.0&4,208&573&381&3,827\\
+1 &2.0&2,104&329&0&2,104\\
+2 &2.0&923&85&0&923\\
+3 &2.0&0&0&0&0\\
+4 &2.0&0&0&0&0\\
+\addlinespace
+2 &2.5&1,975&614&481&1,494\\
+2 &3.0&3,027&1,545&1,533&1,494\\
+3 &2.5&1,052&282&5&1,047\\
+4 &2.5&261.5&38&0&261.5\\
+\bottomrule
+\end{tabular*}
+\notes{Totals use the observed distribution of $E$ in the main replay. All values are normalized by $d$. Total loss equals efficient gain less the best common gain. Positive fixed charges are required in both restricted columns. The archive reports all 65 combinations of parameters.}
+\end{table}
+
+In Table~\ref{tab:loss} a common contract chooses one cutoff for all 476 comparisons. The state-specific column allows a different pair of fees for each $E$ before the supplier chooses. Neither specification allows the buyer to dictate the allocation directly. The efficient column maximizes joint surplus given the same orders. Different costs can reverse the economic ranking even with identical observed sales. At $u=2$, raising the fixed disruption cost from two to three pair-cost units eliminates the entire gain from relaxing full protection.
+
+\subsection{A physical alternative to changing the promise}
+
+A separate factory simulation puts a shipping quote in the units of a capacity decision. Two distribution centers supply 120 synthetic beverage stores over 21 days, with two products and a second-week promotion. Each center produces up to 475 cases of tea base and 310 cases of cups daily. A truck carries 300 cases, takes one day, costs \$135 per trip and incurs \$14 per stop. Orders are known in advance. The model values opening and closing stock at weighted average cost and adds production, holding, dispatch and facility costs. These inputs are fictional and independent of all company and shipment data.
+
+\begin{table}[htbp]\centering
+\caption{Pricing an additional shift against more frequent delivery}
+\label{tab:quote}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Dispatch & Capacity index & Trips & Cases missed & Adjusted cost (\$)\\
+\midrule
+Every two days & 100 &120&0&408,420.86\\
+Every three days & 100 &137&54&405,300.25\\
+Every three days & 110 &130&0&404,602.11\\
+\bottomrule
+\end{tabular*}
+\notes{All policies face 27,168 requested cases. The last row excludes the quote for extra capacity. Daily limits at index 110 are 522 and 341 cases per center after rounding down. The comparison is among these policies.}
+\end{table}
+
+Switching from three days to two at the initial capacity costs \$3,120.61 and restores 54 cases, or \$57.79 per restored case. A three-day load can require a second truck when a two-day load fits on one. More frequent service therefore lowers trip charges even as it raises total stop fees. At the original three-day setting the worst individual store still receives 99.51 percent. The 98 percent guarantee supplies no reason to eliminate the misses. If every case is required, the three-day expansion beats two-day service when its additional quote is below \$3,818.75. This comparison illustrates how to hold the promise fixed when pricing a physical change.
+
+\clearpage
+\section{Replication and scope of verification}\label{app:verify}
+
+The accompanying archive includes a guide and executable programs. The original public shipment file is unchanged. For M5, the package contains aggregate certificates and scripts that validate the original source files before rebuilding the daily panel. The shipment and retail modules do not share observations. The corporate analysis uses eighteen annual observations in local currency with the source for each value retained in the data.
+
+For each M5 department-period I test the relevant subset inequalities, solve a separate maximum flow for every candidate recipient of the excess, and check the period-end minimum against the earlier network implementation. An independent algorithm checks 621 baseline comparisons, including pooled and subsequent blocks. For the tiny integer cases the code enumerates feasible assignments and compares the vertex criterion against the direct subset calculation. It also compares the joint-cost recurrence to an exhaustive search over integer partitions through seven units. The independent enumeration of the original reserve and peak models covers 17,000 small instances for each contract.
+
+For Proposition~\ref{prop:gap} I evaluate the implementation condition against the recurrence at 1,410 parameter choices, including exact equality at the protection threshold and perturbations of 0.01 on either side. The comparison uses rational arithmetic at the boundary. All choices agree. The shipment reference calculation is checked against exhaustive reassignment on small cells and against the mean of the joint draws.
+
+\paragraph{How to reproduce the exhibits.}
+The article compiles from the source archive with pdfLaTeX. The replication package includes the original shipment file and the aggregate retail results. From its root, run \texttt{python research/reproduce.py} under Python 3.12 to rebuild the shipment benchmarks, numerical cost comparisons and figures and check the tables. The optional panel argument documented in the replication guide reruns the retail experiment, including the partition and incidence tables. The public item-level files are obtained separately using the documented checksums.
+
+\paragraph{Limits of verification.}
+The numerical checks establish that the specified rules have been implemented consistently. They cannot establish that the chosen target or fee describes a retailer's actual practice. The data do not identify the value of an additional case, the cost of a missed pickup or the welfare effect of a change in bargaining power. Those quantities are intentionally left as parameters.

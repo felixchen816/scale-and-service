@@ -1,0 +1,109 @@
+\clearpage
+\subsection{Which part of the March result survives?}
+Of the 65,434,799 units sold in the main period, we withheld 1,308,458 slots in the replay. All ten stores had positive volume in each department over each four-week period. The 133,280 daily store--department observations included 356 zeros. On 25 department dates all ten stores recorded zero sales.
+
+\begin{center}
+\captionof{table}{Results by department. Each row covers 68 periods. A reversal means that carry forward produces more failures $H$ and fewer units beyond allowance $R$ in the same period.}
+\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&&\multicolumn{2}{c}{Daily}&\multicolumn{2}{c}{Carry}&& $R$ avoided\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Department & Units sold &$H$&$R$&$H$&$R$&Reversals&per million\\
+\midrule
+Foods 1 &5,071,148&340&591&292&292&11&59.0\\
+Foods 2 &7,595,489&330&612&292&292&12&42.1\\
+Foods 3 &32,231,515&326&585&305&305&18&8.7\\
+Hobbies 1 &5,570,376&328&595&312&312&19&50.8\\
+Hobbies 2 &527,089&332&1,183&309&309&17&1,658.2\\
+Household 1 &11,471,549&322&590&291&291&18&26.1\\
+Household 2 &2,967,633&320&571&303&303&18&90.3\\
+\midrule
+All &65,434,799&2,298&4,727&2,104&2,104&113&40.1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Carry forward raised the lowest store fill rate in all 476 comparisons. It reduced $R$ in 475 and tied once. The number of failed agreements fell in 221, stayed the same in 142 and rose in 113. Thus the March reversal occurred in $113/476=23.7\%$ of the comparisons. Across all agreements, failures fell by 8.4\% and excess units by 55.5\%.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=16.5cm,height=6.9cm,xmin=1,xmax=68,ymin=-13,ymax=58,ytick={-10,0,10,20,30,40,50},
+axis lines=left,axis line style={ink!60},tick label style={font=\small},
+xtick={1,10,20,30,40,50,60,68},ymajorgrids=true,grid style={black!10},
+xlabel={Four-week period, beginning February 2011},ylabel={Difference from daily allocation},
+legend columns=2,legend style={draw=none,font=\small,at={(0.5,1.01)},anchor=south,column sep=9pt}]
+\addplot[sea,mark=*,mark size=1.7pt,thick] table[x=block,y=saved]{replay.dat};
+\addlegendentry{Units beyond allowance avoided}
+\addplot[rust,mark=triangle*,mark size=1.8pt] table[x=block,y=change]{replay.dat};
+\addlegendentry{Additional failed agreements}
+\draw[ink,thin,dashed] (axis cs:1,0)--(axis cs:68,0);
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{The same 70 store--department accounts recur. Each point sums across seven departments in one 28-day period. Positive values mean that carrying history avoids excess units (circles) or creates more failed agreements (triangles).}
+\end{center}
+
+Summing over departments conceals some of the disagreement. At least one department exhibited a reversal in 57 of the 68 periods. In only ten periods did the total number of failures rise. The total number of excess units fell in every period.
+
+\clearpage
+\subsection{Does the result depend on the supply limit?}
+At a 2\% shortage, every unused allowance increases the volume beyond target by one. Across the 476 comparisons, the ten-store pools could absorb 1,306,354 of the 1,308,458 losses without crossing any target. The remaining 2,104 had to exceed an allowance. Carry forward used every allowance and assigned at most one excess unit to each failed account. Daily proportion left 2,623 allowances unused. Equation (\ref{eq:opposite}) explains why the total number of failures fell. Summing the differences within each comparison gives $2{,}429-2{,}623=-194$, the change in failures. This identity does not require transferring allowances between periods.
+
+\begin{center}
+\captionof{table}{Sensitivity to supply and rounding over the original 476 comparisons. All rows retain a 98\% store target. The last two controls use the original 2\% shortage.}
+\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Daily}&\multicolumn{2}{c}{Carry}&\multicolumn{3}{c}{Pairs with carry}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+Test &$H$&$R$&$H$&$R$&lower $R$&higher $H$&reversal\\
+\midrule
+2.00\% shortage &2,298&4,727&2,104&2,104&475&113&113\\
+1.90\% shortage &326&974&3&3&107&0&0\\
+1.50\% shortage &88&239&0&0&48&0&0\\
+Reverse ties &2,287&4,759&2,104&2,104&475&116&116\\
+Exact daily shares &2,298&4,727&2,104&2,104&475&113&113\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+With a 1.90\% shortage the reversal disappeared. Yet carry forward produced a \emph{lower} minimum store fill in 260 comparisons and a higher one in 215, with one tie. In all 260 cases, \emph{every} store still met the contract under both rules. The finding that the worst store always gains at the original shortage does not extend to more abundant supply.
+
+\textbf{Is the difference concentrated in one department?} In a follow-up check we examined Hobbies 2, the smallest department by volume. It represented 0.81\% of sales but accounted for $874/2{,}623=33.3\%$ of the reduction in excess units in the original comparison. Excluding it leaves 171 fewer failures and 1,749 fewer excess units, with 96 reversals in 408 comparisons. The size of the gain depends on the sales mix. These figures do not isolate an effect of scale from product mix or seasonality.
+
+\textbf{What if the departments share an account?} We conducted an additional comparison in which we kept the sum of the seven daily shortages fixed and allowed slots and allowances to be shared across departments within a store network. Each store now has one account. The number of reversals was one in 68 periods, and excess units fell from 496 to 96. When we instead computed the 2\% shortage once on combined sales, rounding added 207 losses over the same dates. Reversals then occurred in 11 periods, and excess units fell from 605 to 296. A comparison that silently recomputes available capacity can therefore attribute a rounding effect to consolidation.
+
+\textbf{The last four weeks.} We repeated the original seven departmental comparisons on 1,231,764 units sold from April 25 to May 22, 2016. Failures fell from 37 to 30 and excess units from 63 to 30. One department had a reversal, two had equal failure counts and four improved. This is one subsequent period at the same stores.
+
+\clearpage
+\subsection{Pricing the agreement and the standby shift}
+Consider Hobbies 1 in the first period, February 7 to March 6, 2011. Daily proportion left five stores below target with ten excess units. Carry forward left six stores below target with six excess units. At a fixed charge $h$ per failure and a charge $g$ per excess unit, the change in the bill was $h-4g$. If $g=\$5$, the dispatcher would be indifferent at $h=\$20$.
+
+But suppose the dispatcher must choose one rule for every department and period. Under the original supply constraint, the change in the bill over the entire main sample becomes
+\[
+  (2{,}104-2{,}298)h+(2{,}104-4{,}727)g=-194h-2{,}623g.
+\]
+No positive fee ratio reverses this ranking. At $h/g=5$, carry forward costs less in 387 comparisons and more in 76, with 13 ties. The chain saves $3{,}593g$ overall. A department paying its own fees can have a reason to oppose the chain's choice.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=16.5cm,height=6.75cm,xmin=0,xmax=30,ymin=-11500,ymax=650,ytick={-10000,-8000,-6000,-4000,-2000,0},scaled y ticks=false,
+axis lines=left,axis line style={ink!60},tick label style={font=\small},
+xtick={0,5,10,15,20,25,30},ymajorgrids=true,grid style={black!10},
+xlabel={Fixed fee divided by the unit fee, $h/g$},ylabel={Carry minus daily, in units of $g$},
+legend columns=3,legend style={draw=none,font=\small,at={(0.5,1.01)},anchor=south,column sep=9pt}]
+\addplot[ink,very thick] table[x=ratio,y=boundary]{penalty.dat};
+\addlegendentry{2\% shortage}
+\addplot[sea,thick,dashed] table[x=ratio,y=spare10]{penalty.dat};
+\addlegendentry{1.9\%}
+\addplot[rust,thick,densely dotted] table[x=ratio,y=spare50]{penalty.dat};
+\addlegendentry{1.5\%}
+\draw[black,thin] (axis cs:0,0)--(axis cs:30,0);
+\end{axis}
+\end{tikzpicture}
+\captionof{figure}{Total fee difference over all 476 pairs. A negative value favors carrying history. The contract still specifies 98\% at all three supply levels.}
+\end{center}
+
+\textbf{Buying regular supply.} At $h/g=5$, reducing the planned shortage to 1.90\% adds 65,435 slots. Using the cheaper uniform rule at each supply level saves $(2{,}104-3)(5+1)g=12{,}606g$ in penalties. If $g=\$5$, this supports a price of about $\$0.96$ per additional slot. We compare complete supply schedules since rounding can move shortages between dates. The calculation excludes sales margin, waste and standby charges.
+
+\textbf{Guaranteeing compliance.} At the original shortage, the exact end-only solution needs a daily reserve limit of one in every comparison. The cumulative clause needs two to seven, with a median of four. It increases total activations from 2,104 to 2,953. The protected rule using only current and past orders attains both cumulative minima in all 476 cases. With departments pooled and daily losses held fixed, the same rule attains the least total in all 68 periods but the least peak in only 47. Summing the daily limits purchased separately for each period gives 150, compared with 129 under perfect foresight. If each period is billed on the observed peak at \$100 per unit, advance knowledge could save at most \$2,100 over 68 periods relative to this rule. A supplier requiring a capacity booking before orders arrive would face a different decision.

@@ -1,0 +1,35 @@
+\clearpage
+\appendix
+\section{Reproducing the Results}
+\textbf{Sources and scope of the review.} We examined issuer reports filed with HKEX and the US SEC and distinguished those accounts from earnings commentary and modeled network savings. We searched for research on economies of density, shipment consolidation, finite-horizon fill rates, inventory allocation fairness, dynamic rationing, cumulative rounding and headcount objectives. We included work that changed a definition, comparison or assumption in the model. This is a targeted review. It does not establish priority for a theorem or rule.
+
+\textbf{Computational procedure.} For a proposed daily limit, the following pseudocode implements Proposition 2. Capacity on a day--store edge is always the quantity ordered that day. A cumulative contract additionally uses the dated allowance edges in (\ref{eq:prefix}).
+
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\hrule
+\medskip
+\textbf{Algorithm 1. Minimum standby capacity and a feasible schedule}
+\begin{tabbing}
+\quad\=\quad\=\quad\=\kill
+Set $\ell=0$ and $u=\max_t L_t$.\\
+\textbf{While} $\ell<u$\\
+\>Set $k=\lfloor(\ell+u)/2\rfloor$ and $m_t=(L_t-k)^+$ for all $t$.\\
+\>Use source limits $m_t$ and compute an integral maximum flow $M$.\\
+\>\textbf{If} $M=\sum_t m_t$, set $u=k$. \textbf{Otherwise} set $\ell=k+1$.\\
+Take $K=\ell$ and saturate the source edges with limits $(L_t-K)^+$.\\
+Restore source limits $L_t$ and augment the existing flow to a maximum.\\
+Read $y_{it}$ from the date--store edges and set $e_t=L_t-\sum_i y_{it}$.\\
+\textbf{Return} $K$, $\sum_t e_t$, the daily calls $e_t$ and the store allocations $d_{it}-y_{it}$.
+\end{tabbing}
+\hrule
+\end{minipage}
+\end{center}
+
+\textbf{Checks.} We tested the count formula for one to four stores requesting one to four units, every whole percentage from 1 through 100 and every possible loss total. The resulting 347,000 bound comparisons cover 4,137,000 integer assignments. For both contracts we enumerated small dated problems, including volumes just below and at 50 and 100. In 17,000 instances per contract the flow totals, smallest daily limits and joint attainment agreed with enumeration.
+
+\textbf{Replication files.} The package includes the 18 annual observations, two extracts from the anonymous retailer, a 3,360-row March allocation ledger, and 4,480 entries specifying the two contracts under both shortage schedules. In the baseline end-only solution the model buys one extra slot on days 8 through 28. This is one feasible optimum. Other schedules may cost the same.
+
+Run \texttt{study.py} to generate the sales and accounting results, \texttt{contracts.py} for the grouping experiment, \texttt{dispatch.py} for the 54 factory alternatives, and \texttt{check.py} for verification. Use \texttt{figures.py} for the first two data charts and \texttt{retail/extract.py} to rebuild the anonymous panel.
+
+\textbf{External replication.} The M5 files are separate. The archive includes aggregated outcomes and code. Use \texttt{m5/extract.py} with the source files in \cite{m5}, then \texttt{replicate.py} with the resulting panel. A second implementation in \texttt{m5/verify.py} checks the base allocations and reserve limits using a separate network construction. The aggregate outcomes alone suffice for the figures and penalty calculations in \texttt{m5\_report.py}. See \texttt{m5/design.md} for the original comparison plan.

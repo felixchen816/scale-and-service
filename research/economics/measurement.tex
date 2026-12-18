@@ -1,0 +1,75 @@
+\section{Repricing completed deliveries}\label{sec:settlement}
+
+\subsection{An accounting decomposition}
+
+Consider a settlement period with $n$ active destinations. Destination $i$ receives $D_i$ opportunities for service and records $x_i$ misses. The contract requires at least $1-p$ of the opportunities to be served. With integer units it tolerates $a_i=\fl{pD_i}$ misses. Write $D=\sum_i D_i$, $L=\sum_i x_i$ and $[z]_+=\max\{z,0\}$. Define
+\begin{align}
+ R&=\sum_i\pos{x_i-a_i}, & U&=\sum_i\pos{a_i-x_i},\nonumber\\
+ A&=\sum_i a_i, & G&=\fl{pD}-A. \label{eq:account}
+\end{align}
+$R$ counts misses beyond local allowances. $U$ is the unused allowance at destinations that performed better than required. $G$ is the number of extra misses permitted when the rounding takes place only after aggregation.
+
+There are two steps from individual to common settlement. First allow destinations to share their existing allowances, which reduces $R$ to $[L-A]_+$. Then recompute the allowance on total volume. Since $L-A=R-U$, the reduction is exactly
+\begin{equation}
+ R-\pos{L-\fl{pD}}
+ =\underbrace{\min\{R,U\}}_{\text{offsets}}
+ +\underbrace{\min\{\pos{R-U},G\}}_{\text{rounding}} .
+ \label{eq:decomp}
+\end{equation}
+The order of the decomposition answers a specific question. How much does relaxing the boundary save if we initially keep the total allowance fixed? The second term counts additional allowances actually used. Simply reporting $G$ would overstate this term whenever some of the enlarged allowance goes unused. The total difference is invariant to the decomposition. The division into components follows the stated order.
+
+\subsection{Evidence from recorded arrival dates}
+
+I apply equation~\eqref{eq:decomp} to the public USAID Supply Chain Management System shipment file \citep{usaid}. The unit is a shipment, identified by its advance shipment or delivery note. I collapse 10,324 item lines into 7,030 identifiers and exclude ten with conflicting schedules. Among the remaining 7,020, a shipment is late if its client delivery date is after its recorded scheduled date. The data cover 43 destination countries and 219 active country-years from 2006 through 2015. The 798 late arrivals imply an on-time share of 88.63 percent. Repeated lines never receive additional weight.
+
+For each calendar year of scheduled delivery, I compare separate country accounts to one account covering the same shipments. I then add the results across years. All deliveries, including late arrivals, remain in their original year of assessment. The dates are observed. The target, the charge per excess delay and the grouping are counterfactual. This exercise concerns the arithmetic of performance measurement in a distribution system outside retail. It requires no assumption that a retail product and a health commodity have the same value or distribution technology.
+
+\begin{table}[htbp]\centering
+\caption{How many recorded delays cease to count when destinations are pooled?}
+\label{tab:score}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+Target & Separate & Pooled & Reduction & Offsets & Rounding & Reference & 95\% range\\
+\midrule
+80\% &166&14&152&144&8&82.2&69--96\\
+85\% &269&98&171&140&31&102.5&90--116\\
+90\% &402&277&125&81&44&74.4&65--84\\
+95\% &591&499&92&43&49&66.7&61--73\\
+98\% &737&665&72&5&67&69.8&68--72\\
+99\% &786&733&53&0&53&53.1&53--54\\
+100\% &798&798&0&0&0&0.0&0--0\\
+\bottomrule
+\end{tabular*}
+\notes{Separate and pooled count excess late shipments under the two scoring rules. Each row uses the same 7,020 shipments. The reference column is the exact expected reduction from reallocating late labels within scheduled year, month and transport mode. The range gives the middle 95 percent of 10,000 such reallocations. It describes a specified assignment mechanism, not sampling uncertainty about a treatment effect.}
+\end{table}
+
+At a 90 percent target, combining allowances reduces the number of excess late shipments from 402 to 321. Rounding once per year reduces it further to 277. At 98 percent, the same sequence is 737, 732 and 665. The stricter target leaves fewer unused allowances to transfer. At 100 percent there are none to transfer and no fractions to combine. The total reduction must return to zero. A larger reduction at 85 than at 98 percent follows from the distribution of performance around the target.
+
+\subsection{How much comes from the concentration of delays?}
+
+Small accounts can fail by chance even when delays have no systematic association with destination. I construct a benchmark that preserves the number of scheduled shipments to each destination by year, month and mode, as well as the number late in each such time and mode cell. Within a cell, I assign the observed number of late labels uniformly across shipment identifiers. Missing mode is its own category. This exercise removes any remaining association between destination and delay while preserving the seasonal and modal composition of traffic.
+
+For a cell with $N$ shipments, $K$ late and $m$ going to one destination, the reassigned late count is hypergeometric with parameters $(N,K,m)$. I convolve these distributions across cells within each destination-year, compute its expected positive excess, and sum. Independence across destinations is unnecessary for this expectation. To show dispersion I also reassign labels jointly, preserving each cell total in every draw. Appendix~\ref{app:source} gives the computation and sensitivity checks.
+
+Figure~\ref{fig:conditional} compares the two mechanisms across targets. At 90 percent, the observed reduction of 125 exceeds the benchmark mean of 74.4 and every simulated draw. At 98 percent, the reduction of 72 falls within the reference range. A large difference between separate and pooled scores can therefore be consistent with little more than the distribution of account sizes. At the lower target, additional concentration survives adjustment for month and mode. Routes, correlated disruptions or differences in scheduled slack could each generate that concentration. The reallocation exercise cannot distinguish them.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[econ,xmin=79.6,xmax=100.4,ymin=-5,ymax=185,
+ xtick={80,85,90,95,98,100},xlabel={On-time target (percent)},
+ ylabel={Excess delays removed by pooling},height=6.9cm]
+\addplot[navy,very thick,mark=*,mark size=2pt] table[x=target,y=observed]{settlement.dat};
+\addlegendentry{Recorded arrivals}
+\addplot[teal,thick,dashed,mark=square*,mark size=1.8pt] table[x=target,y=expected]{settlement.dat};
+\addlegendentry{Conditional mean}
+\addplot[rust,thick,densely dotted,mark=triangle*,mark size=2.2pt] table[x=target,y=rounding]{settlement.dat};
+\addlegendentry{Rounding alone}
+\end{axis}
+\end{tikzpicture}
+\caption{At strict targets, the rounding component accounts for most of the score change}
+\label{fig:conditional}
+\notes{The vertical distance between the solid and dotted lines measures offsets on the recorded ledger. The dashed series preserves month, year and transport mode when reassigning delays. Lines join only the targets in Table~\ref{tab:score}.}
+\end{figure}
+
+No service has improved in Table~\ref{tab:score}. A penalty reduction is a transfer if a buyer receives the charge paid by the supplier. To ask whether the same change could free resources, I now let a dispatcher choose deliveries before the cutoff.

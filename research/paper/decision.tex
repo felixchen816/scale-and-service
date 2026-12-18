@@ -1,0 +1,99 @@
+\clearpage
+\section{Choosing Between Production and Shipping}
+\subsection{A separate factory simulation}
+
+The preceding experiment priced a common processing slot. To compare actual types of decisions a planner faces, we now run the Adaptive Factory Digital Twin under explicitly fictional assumptions. Two distribution centers each supply tea base and cups for 21 days. At 120 stores there are twelve lanes with ten stores each. A truck carries 300 cases, takes one day, costs \$135 per trip and incurs a \$14 charge per stop. Each center can produce 475 and 310 cases of the two items daily. The first dispatch has only one production day. The schedule includes a second-week promotion.
+
+The model knows the dated orders, produces as late as possible before each departure, and allocates scarce cases proportionally within each center and product. For each policy we add production, holding, truck, stop and center costs, add the value of opening stock and deduct the value of closing stock. Inventory is valued by weighted average. Dividing by fulfilled cases gives the adjusted unit cost. We compare only policies serving at least 98\% of cases.
+
+\begin{center}
+\captionof{table}{Six tested schedules for the same 27,168 requested cases in the simulated network.}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Dispatch & Trips & Case fill \% & Stores with a miss & Adjusted USD & USD per fill\\
+\midrule
+Dedicated daily &2,400&100.00&0&727,667.00&26.78\\
+Pooled daily &240&100.00&0&436,067.00&16.05\\
+Every two days &120&100.00&0&408,420.86&15.03\\
+Every three days &137&99.80&54&405,300.25&14.95\\
+Every four days &108&95.37&120&383,831.41&14.81\\
+Weekly &93&80.96&120&331,648.48&15.08\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Waiting three days can require two trucks on a lane where a two-day load fits on one. Switching to two days saves 17 trips and \$2,295 in truck charges. More frequent stops cost an additional \$5,040. Holding costs fall by \$1,225.12 while the cost assigned to fulfilled inventory rises by \$1,600.73. The change is
+\[
+ -2{,}295+5{,}040-1{,}225.12+1{,}600.73=\$3{,}120.61.
+\]
+At three days the 54 missed cases occur at 54 separate stores. The lowest store rate is 99.51\%, so even a store-level 98\% requirement permits this schedule. If the cases have equal value, the two-day schedule breaks even at an additional benefit of $\$3{,}120.61/54\approx\$57.79$ per restored case, before deducting the costs already included above. A penalty for any incomplete order could change the decision.
+
+\clearpage
+\subsection{How much should we pay for a larger shift?}
+For a buyer requiring every case, we kept the three-day cadence and increased the two daily capacities at each center by 10\%, rounding down to 522 and 341 cases. Opening stock, volume discount thresholds, demand and freight rates stayed fixed. All cases arrived, using 130 trips. The adjusted cost before the capacity quote was \$404,602.11. If $Q$ is the additional charge for both centers over the entire period, expansion is less expensive than the two-day alternative when
+\begin{equation}
+ 404{,}602.11+Q<408{,}420.86,\qquad
+ \boxed{Q<\$3{,}818.75}.
+\end{equation}
+For a daily rate per center this gives about \$90.92 over 42 center-days. A 5\% increase at three days still missed six cases. A 25\% increase served every case for \$404,088.04 before the quote, leaving room for only \$514.07 more than the 10\% expansion if both are to cost the same. These are pairwise indifference prices. The lowest-priced acceptable quote depends on the supplier's terms.
+
+\begin{center}
+\captionof{table}{Growing the network at fixed plant capacity. Each row retests the six dispatch schedules.}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rllrr@{}}
+\toprule
+Stores &Lowest unit cost passing 98\% & USD per fill & Fill \% & Missed units\\
+\midrule
+60 & Every two days &16.15&100.00&0\\
+100 & Every three days &15.14&100.00&0\\
+120 & Every three days &14.95&99.80&54\\
+140 & Every two days &14.71&100.00&0\\
+160 & None &---&95.76&1,534\\
+180 & None &---&86.54&5,484\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\note{For the last two rows the percentage is the highest service available. No tested policy qualifies. All sites and tariffs are examples. The factory model is separate from the anonymous sales replay.}
+
+Across the qualifying rows, the fixed cost per filled case falls as more stores share a center. At 140 stores the chain also changes the frequency of delivery. At 160 even daily dispatch cannot meet the target. Testing six different store counts brackets the first observed infeasible case between the 140- and 160-store trials. It does not locate a universal expansion limit. Each added group changes the lane load and the mix of requests.
+
+\subsection{Recommendation to the planner}
+First obtain the exact clause being priced. With a 98\% promise at both levels, three days is the least expensive qualifying unit cost at the original 120 stores. If no misses are allowed, request a three-week quote for the added production and compare it with \$3,818.75. If the quote exceeds this amount, the two-day plan is less expensive than that expansion. Confirm that the quoted capacity is available before the first pickup.
+
+\clearpage
+\section{Generalizing and Testing the Model}
+\subsection{A field study on who pays for density}
+
+A further question is whether the stores that allow a chain to reduce its cost per delivery also bear its shortages. We would start with a beverage distributor operating standard delivery days. The unit of observation would be a store, product and promised dispatch. For each record we need the first quantity requested, edits before cutoff, plant availability, quantity loaded, promised and actual arrival, opening and closing stock, and an identifier for the shared dispatch. Each truck needs its invoice, route distance, stops and unused space. We would also record promotions and the date a store entered the network.
+
+Before changing any orders, replay each completed dispatch using both allocation rules. Compare the predicted truck count and invoices against the carrier manifest. Report discrepancies by route, volume and day of week. A systematic mismatch on promotional days would invalidate the use of the simulated cost comparison on those days.
+
+For a field test, group routes sharing a production limit into one assignment unit. Pair comparable groups on previous volume and service, then randomize the rule within each pair for a complete reporting cycle. Keep the same dispatch calendar, emergency protection and contracted minima for both groups. If facilities transfer inventory across groups, randomize at facility level or record the contamination. Do not assign intentional shortages.
+
+We would estimate the difference in mean excess units per 1,000 requests between groups by original assignment. Secondary outcomes include the fraction of stores failing, the average fill of the lowest tenth, emergency freight per case and margin after spoilage. We would report uncertainty at the level of random assignment, using randomization inference with the original pairing. The test should be sized from historical variation between independent groups. The number of independent assignment groups determines how much we can learn. The forty stores in our first example share a single capacity pool.
+
+\subsection{A falsifiable prediction}
+The mechanism predicts the largest change from carrying balances where many stores request fewer than 50 units in a dispatch but exceed 50 over the review period. With fewer than 50 over the whole period, no miss is tolerable. With very large daily orders, one unit has little weight. We would classify stores using a prior period and compare treatment effects across these groups. If carrying balances does not reduce excess units in the intermediate group at matched availability, we would reconsider the rounding mechanism.
+
+A separate study of density needs variation in the delivery network itself. One possibility is a staggered reassignment of established stores following a distribution center opening. Track changes in cost per delivered case and reserve peaks for reassigned and comparable unchanged routes, inspect trends before opening, and document why the opening and reassignments occurred. If demand growth drove the move, or if comparison routes inherited spare capacity, a causal density interpretation would remain doubtful.
+
+\clearpage
+\section{Strengths, Limitations and Conclusion}
+\subsection{Strengths and limitations}
+Our first model can be used even if a report contains only total missed units and the quantities requested by each store. Its two bounds describe precisely how much information is lost. For the dated model the output includes a feasible schedule. A minimum cut certifies that a smaller total cannot work. For a small number of stores we also checked the methods by evaluating all possible assignments.
+
+The assumption with the greatest effect on interpretation is the common processing slot. If a truck is short of frozen food, spare capacity for cups will not replace it. To represent this, split the date node into date--product--center nodes with their own shortages and connect only eligible requests. Keep separate allowance nodes as well if a contract is product specific. Fixed truck charges, multiple package sizes and discrete production runs can require integer optimization beyond this flow model.
+
+Second, an outlet can comply with a monthly target while losing all of one essential product for a day. A severe loss on opening day and the same loss on a quiet day need not have the same value. We would retain order timestamps and product margins before converting unit counts to profit. The factory simulation also assumes accurate orders, known lead times and additional trucks at the same tariff. Its comparison should be repeated under actual lead times and plant calendars.
+
+The 40-store panel is short and stratified. The M5 panel has a longer history but repeatedly observes the same ten Walmart stores and a subset of products. The US sales end in 2016, years before the annual accounts in Section 3. Neither panel records the original dispatch requests or the procurement costs needed to infer actual fill rates, capacity limits or attainable savings at any of the six firms.
+
+\subsection{Conclusion}
+Our starting question was how many stores could fall below a chain's reported 98\% fill rate. In the 40-store example the information available at the chain level admits between one and 38 failures. When the dispatcher chooses a rule, the more revealing question is how far below the threshold those stores fall. One policy reduced failures by seven while leaving 54 more units beyond the stores' allowances.
+
+Across 476 comparisons based on Walmart sales, carrying past shortages forward reduced both totals. Yet 113 comparisons reproduced the March conflict. A flat fee can favor one rule locally even when the supplier paying all the fees prefers another. This conflict disappeared at a 1.9\% shortage. The distance between regular supply and the contractual minimum matters.
+
+For a factory, the second decision is when to make additional units available. In our March experiment the difference between the two contracts looks small when we count the total reserve, 21 compared with 23. A manager who booked one extra slot per day could meet the end-of-period promise with advance knowledge of the orders. That same booking would already be eight slots short on day one under the cumulative promise.
+
+We therefore recommend recording the quantity requested before allocation, the reporting interval and the largest daily reserve alongside the chain fill rate. A planner can then compare a quote for a larger shift with a quote for more frequent deliveries, knowing exactly which promise each quote buys.

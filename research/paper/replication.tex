@@ -1,0 +1,56 @@
+\clearpage
+\section{Does the Result Transfer to Walmart Sales?}
+\label{sec:replication}
+\subsection{When can the two measures disagree?}
+The result from the 40 stores poses a problem for a supplier. Carrying shortfalls forward improved the worst fill rate, yet more stores would have been entitled to a flat penalty. We first identify the arithmetic behind this reversal, then test how often it occurs in a different retail setting.
+
+Let $A=\sum_i a_i$ be the total number of losses the stores are allowed. For any assignment $x$, let $U$ count unused allowances and $B$ count units short \emph{after} the first unit that puts each store below its target,
+\[
+ U(x)=\sum_i(a_i-x_i)^+,\qquad
+ B(x)=\sum_i(x_i-a_i-1)^+.
+\]
+If one store exceeds its allowance by five, that store contributes one to $H$, five to $R$ and four to $B$. By (\ref{eq:repair}), $R=L-A+U$. Also, $H=R-B$. To compare daily proportion ($D$) and carry forward ($C$) at identical volumes and shortages, set $u=U_D-U_C$ and $b=B_D-B_C$. Subtracting gives
+\begin{equation}
+ R_C-R_D=-u,\qquad H_C-H_D=b-u.
+ \label{eq:opposite}
+\end{equation}
+Thus carry forward reduces the units beyond target while increasing the number of failed stores \emph{if and only if} $b>u>0$. In March, $u=54$ and $b=61$. Removing 61 units beyond the first breach uses 54 available allowances. The remaining seven units appear as first breaches at additional stores on net.
+
+\textbf{What if the supplier has a little more stock?} We retain the 98\% local guarantee and use (\ref{eq:loss}) with a separate chain shortage fraction $\lambda$. Only the shortage calendar changes. Carry forward continues to use the store allowance rate $p=0.02$.
+\begin{center}
+\captionof{table}{Same 40 stores, dates and requests with more regular supply.}
+\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+&&&\multicolumn{2}{c}{Daily proportion}&\multicolumn{2}{c}{Carry forward}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$\lambda$ & Units short & Extra supply & $H$&$R$&$H$&$R$\\
+\midrule
+2.00\% &236&0 &14&75&21&21\\
+1.90\% &224&12 &14&70&9&9\\
+1.50\% &177&59 &10&41&0&0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Twelve additional units eliminate the reversal. With 224 losses and 215 allowances, the smallest undated reserve is nine units. Carry forward attains that value. At 177 losses there is enough allowance for every store to pass. Daily allocation still puts ten stores below the line. This motivates testing both rules at several supply levels while leaving the promise unchanged.
+
+\clearpage
+\subsection{A second retailer and a fixed comparison}
+The M5 competition provides historical unit sales of 3,049 Walmart products at ten US stores across California, Texas and Wisconsin \cite{m5}. Ma and Fildes \cite{ma} demonstrate that forecasting results can vary with the evaluation period. Theodorou, Spiliotis and Assimakopoulos \cite{m5policy} compare forecast accuracy with inventory costs. Our test keeps the sales sequence identical in each pair and asks how the dispatcher divides a known shortfall.
+
+We specified the following design before calculating M5 service outcomes. We used the first 1,913 days of sales and counted backwards to form 68 complete, consecutive periods of 28 days. This leaves nine initial days outside the analysis. The periods run from February 7, 2011 to April 24, 2016. We kept April 25 through May 22, 2016 separate as a final check. No policy parameter was estimated on these records.
+
+We first summed item sales within each store and department on each date. We then divided capacity between the ten stores separately for each of the seven departments. A processing slot represents one recorded unit in that department. We reset the accounts every 28 days. The result is $68\times7=476$ paired comparisons, each with its own calendar of shortages. We preserved zero sales. A zero may reflect an unavailable product, a closed store or no purchase. A store with zero period volume has no rate for that period.
+
+\textbf{The unit of analysis.} A store may fail in several departments or periods. A count summed over the 476 comparisons is a count of failed store--department agreements over time. It is not a count of distinct Walmart stores. Repeated stores, promotions and shared holidays make independent sampling assumptions implausible. We report paired differences and frequencies without assigning a sampling probability to them.
+
+\textbf{Two controls for rounding.} The daily rule rounds the actual fraction available that day, while carry forward uses $p$ for each store. To distinguish these, in a separate run we replaced $p\sum_{u\le t}d_{iu}$ in the carry priority with
+\[
+  \sum_{\substack{u\le t\\D_u>0}}\frac{L_u\,d_{iu}}{D_u}.
+\]
+The two rules then start from identical fractional entitlements on every date. Only the second remembers earlier deviations. We used exact rational comparisons. In a further test we reversed the store-code tie order in both original rules.
+
+\textbf{What is observed.} The store, department, date and quantities come from Walmart sales. The slots, service clauses, assignment rules and reserve requirements are hypothetical. The M5 files contain neither the quantities originally requested from a warehouse nor the quantities delivered before a factory cutoff. No figure below estimates Walmart's historical service or current logistics costs.
+
+\input{replication-results}

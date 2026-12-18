@@ -1,0 +1,39 @@
+\section{Proofs and further implications}\label{app:proof}
+
+\subsection{Minimum reserve, feasible shortfalls and aggregation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cut}]
+Make a directed network with a source, one node per date, one node per account, and a sink. The edge from the source to date $t$ has capacity $\ell_t$. The edge from $t$ to $B$ has capacity $d_{Bt}$ and the edge from $B$ to the sink has capacity $a_B$. A unit of flow is a loss absorbed without breach. A flow within a date--account edge can be allocated among its members because the edge capacity is the sum of their requests that day and the contract constrains only the group. Unused source capacity is supplied by reserve. Conversely, every compliant solution yields such a flow. Integer capacities imply an integral optimum \citep{ford}.
+
+Fix the accounts on the source side of a cut and let $U$ be their union. The cost of the account edges crossing the cut is $\sum_{B\subseteq U}a_B$, with the sum over whole accounts. Each date can be placed independently. Placing it next to the sink cuts $\ell_t$ and placing it next to the source cuts $d_{U^ct}$. The cheapest such cut has capacity
+\[
+ \sum_{B\subseteq U}a_B+\sum_t\min\{\ell_t,d_{U^ct}\}.
+\]
+Subtract the minimum cut from $L$ to obtain \eqref{eq:cut}. Under a coarsening every eligible union was already eligible and $\fl{x+y}\geq\fl{x}+\fl{y}$. A deficit therefore cannot rise. Under \eqref{eq:slack} all proper nonempty unions have a nonpositive deficit. The empty set contributes zero and the full set contributes $L-\sum_B a_B$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:simplex}]
+For necessity, choose any nonempty proper subset $U$. Assign the entire excess $E$ to a single store outside $U$. In such a solution the stores in $U$ can absorb at most $\sum_{i\in U}a_i$, so their forced losses cannot exceed that sum. For sufficiency, give store $i$ sink capacity $a_i+z_i$ where $\sum_i z_i=E$. The proper cuts have no deficit and total sink capacity equals $L$. A flow of value $L$ therefore saturates every store cap. If $\sum_i z_i<E$, enlarge one component until equality, construct a flow, then remove the added units from that store's paths. Reserve replaces them on exactly those dates. This proves both claims without fractional shipments.
+\end{proof}
+
+\subsection{A benchmark with no additional supply}
+
+Even when \eqref{eq:slack} fails, the minimum number of breaches and the minimum total excess can be attained together if the full calendar is known and reserve is prohibited. To see this, let $M$ be the value of the store-level allowance flow above. Removing the excess units from any no-reserve allocation gives a compliant flow, so $R\geq L-M$. Now choose a smallest set of stores $S$ for which adding unrestricted overflow arcs to the sink permits a flow of $L$. Its cardinality is the minimum possible failure count because every allocation has a set of failing stores and any feasible overflow assignment fails only within that set.
+
+Start from an integral maximum allowance flow of $M$, add these overflow arcs, and augment along simple residual paths to $L$. No such path leaves the sink. Hence the original flows into the sink never decrease. Their sum cannot rise above $M$, since deleting all overflow paths would then yield a larger compliant flow. Exactly $L-M$ units use overflow. This establishes joint attainment. A count--depth reversal among two prescribed online rules is compatible with this result because both rules restrict the assignment set.
+
+A complementary bound uses only store totals and aggregate misses. With positive $D_i$ and $0\le p<1$, store $i$ needs $D_i-a_i$ deliveries to pass and $a_i+1$ losses to fail. For positive weights $w$ let $N(B,w)$ be the largest number of the smallest weights whose sum is at most $B$. Without date restrictions the sharp endpoints are
+\[
+ n-N(D-L,(D_i-a_i)_i)\ \le H\le\ N(L,(a_i+1)_i).
+\]
+The right endpoint follows by funding the cheapest failures first. Remaining losses can be assigned within remaining capacities and cannot produce another failure by maximality. Apply the same argument to deliveries to obtain the left endpoint. Dates can narrow this interval.
+
+\subsection{Checking service every day and pricing standby capacity}\label{app:peak}
+
+For cumulative service the constraint at date $t$ is
+$\sum_{s\le t}y_{is}\le \fl{p\sum_{s\le t}d_{is}}$.
+Replace each store node by a chain of dated nodes. Losses assigned on $t$ enter the corresponding node, which sends the accumulated flow to the next date through an edge with this cumulative capacity. On the last date it sends flow to the sink. Only the record of losses is carried forward.
+
+Let $K$ denote the maximum number of extra slots available each day. Feasibility requires assigning at least $m_t=[\ell_t-K]_+$ losses on date $t$. It is equivalent to saturating all source edges when their capacities are $m_t$. Necessity follows by removing excess paths from any feasible solution. Sufficiency follows by supplying the remaining units with reserve. Binary search gives the least $K$.
+
+To attain the minimum total at the same time, start from this saturating flow and restore the original $\ell_t$ capacities. Augment to a maximum along simple residual paths. None revisits the source, so no date falls below its required $m_t$. Thus the minimum total and peak can be achieved together for a common daily cap. For a nonnegative peak price $r$ and per-use price $c$ the least bill is $rK+cE$, using the relevant contract's $E$. Startup costs, different daily tariffs, dedicated machines and advance procurement under uncertainty can invalidate this formula.
