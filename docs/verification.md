@@ -1,6 +1,6 @@
 # Local verification record
 
-Run date 2026-12-18. The starting Git revision was `078f9c7eea2fae77129c40e5e3b64681a493fb66` on main. The release work is on a separate local `codex/production-shipping` checkout. The starting tree was clean. There was no repository AGENTS file. The previously existing checkout and its generated files were left untouched.
+Run date 2026-12-18. The starting Git revision was `078f9c7eea2fae77129c40e5e3b64681a493fb66` on main. The starting tree was clean. There was no repository AGENTS file. The previously existing checkout and its generated files were left untouched.
 
 ## Before editing
 
