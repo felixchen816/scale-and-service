@@ -1,0 +1,38 @@
+name: Verify application
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install locked Python environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/installer"
+          "$RUNNER_TEMP/installer/bin/pip" install uv==0.13.5
+          "$RUNNER_TEMP/installer/bin/uv" sync --locked --python 3.12 --no-editable
+          .venv/bin/python -I -c 'from factory_twin.web import app'
+          .venv/bin/python scripts/prepare_deliveries.py --check
+          .venv/bin/python scripts/prepare_retail.py --check
+      - name: Test model, API, CLI and static reports
+        run: .venv/bin/python scripts/verify_project.py
+      - name: Check browser workflow
+        run: |
+          .venv/bin/playwright install --with-deps chromium
+          .venv/bin/python scripts/check_browser.py
+          .venv/bin/python scripts/check_operations.py
+      - name: Build and test a local image
+        run: |
+          docker build --tag factory-twin:ci .
+          sh scripts/smoke_image.sh factory-twin:ci

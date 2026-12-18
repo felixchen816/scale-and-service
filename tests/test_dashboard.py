@@ -53,7 +53,7 @@ def test_build_dashboard_html_contains_summary_and_chart():
     html = build_dashboard_html(sample_rows(), sample_rows()[1])
 
     assert "<!doctype html>" in html
-    assert "Adaptive Factory Digital Twin" in html
+    assert "Scale &amp; Service" in html
     assert "Best Scenario" in html
     assert "faster press" in html
     assert "Improve press by reducing process time." in html

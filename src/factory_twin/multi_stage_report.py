@@ -1,4 +1,5 @@
 from factory_twin.chart import build_queue_trend_chart
+from factory_twin.improvement_plan import describe_trial
 
 
 def build_multi_stage_report(rows, best):
@@ -14,9 +15,17 @@ def build_multi_stage_report(rows, best):
         "",
         _case_study(rows, best),
         "",
+        (
+            f"Model `{best.get('model_version', 'FIFO')}`. "
+            "Total WIP includes waiting and in-service units. Peaks measure waiting across all stages. "
+            "Nominal capacity excludes downtime and schedule effects. "
+            "Improvement costs and values use abstract score points. Freight is excluded."
+        ),
+        *_calibration(rows),
+        "",
         "## Scenario Results",
         "",
-        "| Scenario | Completed | Arrivals | Completion Rate | Throughput/hr | Total WIP | Largest Final Queue | Largest Max Queue | WIP/Completed | Bottleneck Machine | Queue Bottleneck | Recommendation | Best Improvement | Completed Gain | Benefit/Cost | Matching Scenario |",
+        "| Scenario | Completed | Arrivals | Completion Rate | Throughput/hr | Total WIP | Largest Final Queue | Largest Max Queue | WIP/Completed | Bottleneck Machine | Queue Bottleneck | Observation | Best Improvement | Completed Gain | Benefit/Cost | Matching Scenario |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- | ---: | ---: | --- |",
     ]
 
@@ -29,7 +38,7 @@ def build_multi_stage_report(rows, best):
             f"{row['largest_max_queue']} | "
             f"{_format_number(row['wip_per_completed_part'])} | "
             f"{row['bottleneck_machine']} | {row['queue_bottleneck']} | "
-            f"{row['recommendation']} | "
+            f"{row.get('explanation', row['recommendation'])} | "
             f"{_improvement_summary(row)} | {_improvement_gain(row)} | "
             f"{_format_number(_improvement_benefit_per_cost(row))} | "
             f"{_matching_scenario(row)} |"
@@ -40,6 +49,8 @@ def build_multi_stage_report(rows, best):
             "",
             "## Ranked Improvement Options",
             "",
+            "Each trial uses its own row as the baseline. Scheduled durations override base speed.",
+            "",
             "| Scenario | Rank | Option | Target | Cost | Completed Gain | WIP Reduction | Benefit/Cost | Estimated Value | Net Value |",
             "| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
@@ -48,7 +59,7 @@ def build_multi_stage_report(rows, best):
         improvement_options = row.get("improvement_options") or []
         if not improvement_options:
             lines.append(
-                f"| {row['scenario']} | 0 | No change needed. |  | 0 | 0 | 0 | 0 | 0 | 0 |"
+                f"| {row['scenario']} | 0 | No trial available. |  | 0 | 0 | 0 | 0 | 0 | 0 |"
             )
             continue
 
@@ -63,6 +74,27 @@ def build_multi_stage_report(rows, best):
                 f"{_format_number(option.get('net_value', 0))} |"
             )
 
+    lines.extend(["", "## Inputs and comparison scope", ""])
+    for row in rows:
+        lines.extend(
+            [
+                f"### {row['scenario']}",
+                "",
+                row.get("comparison_reason", "Baseline inputs"),
+                "",
+                (
+                    f"Nominal capacity {_format_number(row.get('line_capacity_per_hour', 0))} units/hour. "
+                    f"Units in service at the horizon · {sum(row.get('in_service', {}).values())}."
+                ),
+                "",
+            ]
+        )
+        for option in row.get("improvement_options", []):
+            if "input_diff" in option:
+                lines.append(f"- {describe_trial(option)}")
+        for option in row.get("demand_experiments", []):
+            lines.append(f"- Unranked demand experiment. {describe_trial(option)}")
+        lines.append("")
     lines.extend(
         [
             "",
@@ -71,14 +103,15 @@ def build_multi_stage_report(rows, best):
         ]
     )
     for row in rows:
+        stage = row.get("chart_station", row["queue_bottleneck"])
         lines.extend(
             [
-                f"### {row['scenario']} - {row['queue_bottleneck']}",
+                f"### {row['scenario']} - {stage}",
                 "",
                 "```text",
                 build_queue_trend_chart(
                     row.get("queue_history", []),
-                    row["queue_bottleneck"],
+                    stage,
                 ),
                 "```",
                 "",
@@ -89,6 +122,13 @@ def build_multi_stage_report(rows, best):
     return "\n".join(lines)
 
 
+def _calibration(rows):
+    for row in rows:
+        if row.get("calibration"):
+            return ["", f"{row['calibration']} [Tesla quarterly update]({row['source']})"]
+    return []
+
+
 def _format_number(value):
     if isinstance(value, float):
         return f"{value:.2f}"
@@ -97,23 +137,27 @@ def _format_number(value):
 
 def _case_study(rows, best):
     baseline = _baseline_row(rows) or rows[0]
-    completed_gain = best["completed"] - baseline["completed"]
-    wip_change = best["total_wip"] - baseline["total_wip"]
-    bottleneck_change = _bottleneck_change(baseline, best)
-    improvement = best.get("best_improvement") or {}
-    improvement_summary = improvement.get("summary", "No additional improvement is needed.")
-
-    return (
+    statement = (
         f"Baseline completed {baseline['completed']} of {baseline['arrivals']} arrivals "
-        f"with {_format_number(baseline['total_wip'])} total WIP and "
-        f"{baseline['queue_bottleneck']} as the queue bottleneck. "
-        f"The selected scenario, {best['scenario']}, completed {best['completed']} "
-        f"of {best['arrivals']} arrivals with {_format_number(best['total_wip'])} "
-        f"total WIP. That is a completed-part change of {completed_gain} and "
-        f"a WIP change of {wip_change}. {bottleneck_change} "
-        f"Decision logic prioritized completion rate first, then completed parts, "
-        f"then lower WIP and lower peak queue. Recommended next action: "
-        f"{improvement_summary}"
+        f"with {_format_number(baseline['total_wip'])} total WIP. "
+    )
+    if best["scenario"] != baseline["scenario"]:
+        change = best["completed"] - baseline["completed"]
+        statement += (
+            f"{best['scenario']} finished with a completed-part change of {change} and "
+            f"a WIP change of {best['total_wip'] - baseline['total_wip']}. "
+            f"{_bottleneck_change(baseline, best)} "
+        )
+    statement += (
+        "Only matched inputs compete on completed units, then lower WIP and lower peak queue. "
+        "A queue alone cannot establish the value of an intervention. "
+    )
+    trial = best.get("best_improvement")
+    if not trial:
+        return statement + "No tested intervention increased output."
+    return (
+        f"{statement}{trial['summary']} "
+        f"The matched trial added {trial['completed_gain']} simulated completions."
     )
 
 
@@ -136,7 +180,7 @@ def _bottleneck_change(baseline, best):
 def _improvement_summary(row):
     best_improvement = row.get("best_improvement")
     if not best_improvement:
-        return "No change needed."
+        return "No tested output gain."
     return best_improvement["summary"]
 
 

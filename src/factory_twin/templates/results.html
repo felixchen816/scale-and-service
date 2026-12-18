@@ -1,0 +1,80 @@
+{% set single = s.orders|length == 1 %}
+{% set svc = s.services|first %}
+{% set change = s.changes|first %}
+<script type="application/json" id="scenario">{{s.model_dump()|tojson}}</script>
+<div class="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="beacon"></span> {{ 'Simulated · Best among tested plans' if best else 'Simulation result' }}</div>
+      <h1>{{best.label if best else ('No feasible plan' if s.orders else 'No orders')}}</h1>
+      <p>{{r.explanation}}</p>
+      {% if best %}
+      <div class="total"><strong>{{best.total_cents|money}}</strong> <span>total</span>
+        {% if r.tied_ids|length > 1 %}<span class="delta">Tied · {{ r.tied_ids|join(', ') }}</span>
+        {% elif other %}<span class="delta">{{r.difference_cents|money}} less than {{other.label}}</span>
+        {% else %}<span class="delta">Only feasible plan</span>{% endif %}
+      </div>
+      <p class="equation">{{best.capacity_cents|money}} capacity + {{best.freight_cents|money}} freight</p>
+      {% elif s.orders %}<div class="delta">Nearest · {{r.nearest_ids|join(' / ')}}</div>{% endif %}
+    </div>
+  </section>
+  <section class="panel quick">
+    <div class="bar"><h2>What if?</h2><button class="link" data-action="earlier" {% if not svc or not svc.pickups or svc.pickups[0]<1 %}disabled{% endif %}>Try 1 min earlier ↗</button></div>
+    <div class="pair">
+      <label>{{svc.id if svc else "First"}} pickup
+        <span class="field"><input id="pickup" type="number" step=".001" min="0" {% if svc and svc.pickups %}value="{{svc.pickups[0]|minute}}"{% else %}disabled{% endif %}><span>min</span></span>
+      </label>
+      <label>{{ (r.runs[1].label ~ ' · add-on') if change else 'Capacity' }}
+        <span class="field"><span>$</span><input id="charge" type="number" step=".01" min="0" {% if change %}value="{{(change.cents/100)|minute}}"{% else %}disabled{% endif %}><span>/run</span></span>
+      </label>
+    </div>
+    <button class="solid full" data-action="run" data-icon="play">Run comparison</button>
+    <div class="hint">{% if r.break_even_cents is not none and r.break_even_cents >= 0 %}Break-even charge <b>{{r.break_even_cents|money}}</b> · {% endif %}<a href="#sensitivity">Sensitivity ↓</a></div>
+  </section>
+</div>
+<div class="outcomes">
+  <section class="panel choice">
+    <div class="bar"><h2>Compare plans</h2><span class="meta">{{r.plans|length}} tested · simulated USD</span></div>
+    <div class="scroll planlist" tabindex="0" aria-label="All plans">
+    <table id="plans">
+      <thead><tr><th>Production</th><th>Freight</th><th>{{'Arrival' if single else 'On time'}}</th><th>Total</th><th>Delivery</th></tr></thead>
+      <tbody>
+      {% for x in r.plans %}
+        {% set state = x.shipments[0].status if single else ('On time' if x.feasible else 'Empty' if not x.order_count else 'Unserved' if 'Unserved' in x.shipments|map(attribute='status')|list else 'Pending' if x.open_orders else 'Late') %}
+        <tr data-plan="{{x.id}}" class="{{ 'selected' if x.id==p.id }}" data-total="{{x.total_cents}}">
+          <td><button class="rowselect" aria-pressed="{{'true' if x.id==p.id else 'false'}}" aria-label="Inspect {{x.id}} {{x.label}}"><span class="radio"></span>{{r.runs[x.run].label}}</button>
+          {% if x.id==r.best_id %}<span class="flag">Best</span>{% endif %}{% if x.id==r.baseline_id %}<small>Baseline</small>{% elif x.id in r.nearest_ids %}<small>Nearest</small>{% endif %}</td>
+          <td>{{x.freight}}{% if not single or r.tied_ids|length > 1 or not best %}<small>{{x.id}}</small>{% endif %}</td>
+          <td>{{ (x.shipments[0].arrival|minute ~ ' min') if single and x.shipments[0].arrival is not none else ('—' if single else x.on_time|string ~ '/' ~ x.order_count|string) }}</td>
+          <td><strong>{{x.total_cents|money}}</strong></td>
+          <td><span class="pill {{'ok' if x.feasible else 'late' if state=='Late' else 'open'}}">{{'✓' if x.feasible else '!' if state=='Late' else '○'}} {{state}}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="guide">Select a row to inspect the plan. {% if r.tied_ids|length > 1 %}Equal cost · first listed plan wins.{% else %}Only all-on-time plans qualify.{% endif %}</div>
+  </section>
+  {% include "timeline.html" %}
+</div>
+{% include "inspection.html" %}
+<section class="panel" id="sensitivity">
+  <div class="bar"><h2>Sensitivity</h2><span class="meta">One change at a time</span></div>
+  <div class="two">
+    <div><h3>{{svc.id if svc else 'First'}} pickup</h3>
+      {% if r.sensitivity %}
+      <table><thead><tr><th>Minute</th><th>Best plan</th><th>Total</th></tr></thead><tbody>
+      {% for row in r.sensitivity %}<tr><td>{{row.pickup|minute}}</td><td>{{row.plan}} {{row.id or ''}}</td><td>{{row.cents|money}}</td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p>Add an order and a first pickup to test adjacent minutes.</p>{% endif %}
+    </div>
+    <div><h3>Capacity charge{% if change %} · {{r.runs[1].label}}{% endif %}</h3>
+      {% if r.break_even_cents is not none and r.break_even_cents >= 0 %}
+      <p><b>{{r.reference_cents|money}} − {{r.change_freight_cents|money}} = {{r.break_even_cents|money}}</b></p>
+      <p>{% if r.break_even_cents > 0 %}Below {{r.break_even_cents|money}} this change wins. {% endif %}At {{r.break_even_cents|money}} the cheapest feasible totals tie. Above that charge, a different line costs less.</p>
+      <p>The threshold is the cheapest feasible total without this change minus the lowest feasible freight with it.</p>
+      {% else %}<p>No nonnegative break-even charge. A tie requires feasible plans on both sides and enough freight savings to pay for capacity.</p>{% endif %}
+      <a href="#pickup">Change assumptions ↑</a>
+    </div>
+  </div>
+</section>

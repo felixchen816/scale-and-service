@@ -1,4 +1,38 @@
-[tool.pytest.ini_options]
-pythonpath = [
-  "src"
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "factory-twin"
+version = "3.0.0"
+description = "Work order dispatch, capacity planning and delivery performance analysis"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "anyio>=4.9,<5",
+  "defusedxml>=0.7.1,<1",
+  "fastapi>=0.120,<1",
+  "jinja2>=3.1.6,<4",
+  "openpyxl>=3.1.5,<4",
+  "pydantic>=2.12,<3",
+  "tzdata>=2025.2",
+  "uvicorn>=0.38,<1",
+  "xlsxwriter>=3.2,<4",
 ]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.5,<8.4",
+  "httpx>=0.28.1,<1",
+  "playwright>=1.52,<2",
+  "pypdf>=6,<8",
+  "ruff>=0.12,<1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.hatch.build.targets.wheel.force-include]
+"examples/multi_stage_scenarios.json" = "factory_twin/fixtures/factory.json"

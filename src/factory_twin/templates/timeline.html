@@ -1,0 +1,34 @@
+<section class="panel timeline" id="timeline">
+  <div class="bar"><h2>Order timeline</h2>
+  {% if sh %}<select id="order" aria-label="Inspect order">{% for o in s.orders %}<option value="{{loop.index0}}" {{'selected' if loop.index0==index}}>{{o.id}}</option>{% endfor %}</select>{% endif %}</div>
+  {% if sh %}
+    {% set offer=services.get(sh.service) %}
+    {% set first=offer.pickups[0] if offer and offer.pickups else none %}
+    {% set cutoff = first %}
+    {% if offer and sh.pickup and sh.status=='Late' and sh.pickup!=first %}
+      {% set cutoff=offer.pickups[offer.pickups.index(sh.pickup)-1] %}
+    {% elif offer and sh.pickup is not none %}{% set cutoff=sh.pickup %}
+    {% elif offer and offer.pickups %}{% set cutoff=offer.pickups[-1] %}{% endif %}
+    {% set end = [sh.promise, sh.arrival or 0, (sh.ready if sh.ready is not none else s.minutes), cutoff or 0, 1]|max %}
+    <div class="sub">{{p.id}} · {{run.label}} + {{sh.service or 'No service'}} · {{order.quantity}} unit{{'s' if order.quantity!=1}}</div>
+    <div class="gantt" aria-hidden="true">
+      {% for label, start, stop, color in [('Production',order.release,sh.finish if sh.finish is not none else s.minutes,'make'),('Pack & wait',sh.finish,sh.pickup if sh.pickup is not none else sh.ready,'wait'),('Transit',sh.pickup,sh.arrival,'ship')] %}
+        <div class="lane">{{label}}</div>
+        <div class="track">{% if start!=none and stop!=none and stop>start %}<span class="segment {{color}}" style="left:{{100*start/end}}%;width:{{100*(stop-start)/end}}%">{% if (stop-start)/end > 0.18 %}{{(stop-start)|round(2)|minute}}<span> min</span>{% endif %}</span>{% endif %}</div>
+      {% endfor %}
+      <div class="marks">
+        {% if cutoff is not none %}<i style="left:{{100*cutoff/end}}%"></i>{% endif %}
+        <i class="due" style="left:{{100*sh.promise/end}}%"></i>
+        <div class="axis"><span>0</span><span>{{(end/2)|minute}}</span><span>{{end|minute}} min</span></div>
+      </div>
+    </div>
+    <div class="legend"><span>Pickup cutoff <b>{{cutoff|minute}}</b></span><span>Promise <b>{{sh.promise|minute}}</b></span></div>
+    <div class="times">
+      {% for text,value in [('Ready',sh.ready),('Pickup',sh.pickup),('Arrival',sh.arrival)] %}
+      <div>{{text}}<b>{{value|minute}}{{' min' if value is not none}}</b></div>{% endfor %}
+    </div>
+    <div class="verdict {{ 'good' if sh.status=='On time' else 'warn'}}"><b>{{'✓' if sh.status=='On time' else '!' if sh.status=='Late' else '○'}} {{sh.status}}</b> · {{sh.reason}}
+      {% if sh.promise_beyond_horizon %} Promise beyond shift.{% endif %}{% if sh.arrival_beyond_horizon %} Arrival beyond shift.{% endif %}
+    </div>
+  {% else %}<p>No units to trace. Add orders in the scenario editor.</p>{% endif %}
+</section>

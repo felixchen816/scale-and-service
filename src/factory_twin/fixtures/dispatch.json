@@ -1,0 +1,484 @@
+{
+  "version": 2,
+  "timezone": "America/Los_Angeles",
+  "as_of": "2026-12-16T06:00",
+  "horizon": "2026-12-16T22:00",
+  "buffer_min": 10,
+  "currency": "USD",
+  "orders": [
+    {
+      "id": "WO-4621",
+      "sku": "3L",
+      "quantity": 410,
+      "lane": "North",
+      "release": "2026-12-16T05:00",
+      "promise": "2026-12-16T20:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4622",
+      "sku": "5L",
+      "quantity": 230,
+      "lane": "Metro",
+      "release": "2026-12-16T05:30",
+      "promise": "2026-12-16T14:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4623",
+      "sku": "3L",
+      "quantity": 160,
+      "lane": "Coast",
+      "release": "2026-12-16T05:30",
+      "promise": "2026-12-16T15:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4624",
+      "sku": "5L",
+      "quantity": 290,
+      "lane": "North",
+      "release": "2026-12-16T06:00",
+      "promise": "2026-12-16T16:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4625",
+      "sku": "3L",
+      "quantity": 140,
+      "lane": "Metro",
+      "release": "2026-12-16T06:00",
+      "promise": "2026-12-16T16:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4626",
+      "sku": "3L",
+      "quantity": 195,
+      "lane": "Coast",
+      "release": "2026-12-16T06:30",
+      "promise": "2026-12-16T16:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4627",
+      "sku": "3L",
+      "quantity": 200,
+      "lane": "North",
+      "release": "2026-12-16T07:00",
+      "promise": "2026-12-16T18:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4628",
+      "sku": "5L",
+      "quantity": 205,
+      "lane": "Coast",
+      "release": "2026-12-16T07:00",
+      "promise": "2026-12-16T21:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4629",
+      "sku": "3L",
+      "quantity": 175,
+      "lane": "Metro",
+      "release": "2026-12-16T07:00",
+      "promise": "2026-12-16T17:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4630",
+      "sku": "3L",
+      "quantity": 150,
+      "lane": "North",
+      "release": "2026-12-16T08:00",
+      "promise": "2026-12-16T21:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4631",
+      "sku": "3L",
+      "quantity": 115,
+      "lane": "Metro",
+      "release": "2026-12-16T09:00",
+      "promise": "2026-12-16T20:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4632",
+      "sku": "5L",
+      "quantity": 130,
+      "lane": "Coast",
+      "release": "2026-12-16T10:00",
+      "promise": "2026-12-16T21:00",
+      "pack_min": 15,
+      "ready": "",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4633",
+      "sku": "5L",
+      "quantity": 120,
+      "lane": "North",
+      "release": "2026-12-16T06:00",
+      "promise": "2026-12-16T12:00",
+      "pack_min": 0,
+      "ready": "2026-12-16T06:30",
+      "service": "Ground",
+      "step": 1
+    },
+    {
+      "id": "WO-4634",
+      "sku": "3L",
+      "quantity": 220,
+      "lane": "Metro",
+      "release": "2026-12-16T05:00",
+      "promise": "2026-12-16T11:00",
+      "pack_min": 0,
+      "ready": "2026-12-16T06:30",
+      "service": "Ground",
+      "step": 1
+    }
+  ],
+  "routes": [],
+  "stations": [
+    {
+      "station": "Bottling",
+      "servers": 1
+    }
+  ],
+  "stops": [],
+  "quotes": [
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-16T07:30",
+      "departure": "2026-12-16T08:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-16T10:30",
+      "departure": "2026-12-16T11:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-16T13:30",
+      "departure": "2026-12-16T14:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-16T16:30",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-16T19:30",
+      "departure": "2026-12-16T20:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Ground",
+      "cutoff": "2026-12-17T07:30",
+      "departure": "2026-12-17T08:00",
+      "transit_min": 180,
+      "price": 72
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T08:45",
+      "departure": "2026-12-16T09:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T11:45",
+      "departure": "2026-12-16T12:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T14:45",
+      "departure": "2026-12-16T15:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T16:45",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T18:45",
+      "departure": "2026-12-16T19:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "North",
+      "service": "Direct",
+      "cutoff": "2026-12-16T20:45",
+      "departure": "2026-12-16T21:00",
+      "transit_min": 120,
+      "price": 187
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-16T07:30",
+      "departure": "2026-12-16T08:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-16T10:30",
+      "departure": "2026-12-16T11:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-16T13:30",
+      "departure": "2026-12-16T14:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-16T16:30",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-16T19:30",
+      "departure": "2026-12-16T20:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Ground",
+      "cutoff": "2026-12-17T07:30",
+      "departure": "2026-12-17T08:00",
+      "transit_min": 90,
+      "price": 45
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T08:45",
+      "departure": "2026-12-16T09:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T11:45",
+      "departure": "2026-12-16T12:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T14:45",
+      "departure": "2026-12-16T15:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T16:45",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T18:45",
+      "departure": "2026-12-16T19:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Metro",
+      "service": "Direct",
+      "cutoff": "2026-12-16T20:45",
+      "departure": "2026-12-16T21:00",
+      "transit_min": 30,
+      "price": 160
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-16T07:30",
+      "departure": "2026-12-16T08:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-16T10:30",
+      "departure": "2026-12-16T11:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-16T13:30",
+      "departure": "2026-12-16T14:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-16T16:30",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-16T19:30",
+      "departure": "2026-12-16T20:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Ground",
+      "cutoff": "2026-12-17T07:30",
+      "departure": "2026-12-17T08:00",
+      "transit_min": 210,
+      "price": 84
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T08:45",
+      "departure": "2026-12-16T09:00",
+      "transit_min": 150,
+      "price": 199
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T11:45",
+      "departure": "2026-12-16T12:00",
+      "transit_min": 150,
+      "price": 199
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T14:45",
+      "departure": "2026-12-16T15:00",
+      "transit_min": 150,
+      "price": 199
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T16:45",
+      "departure": "2026-12-16T17:00",
+      "transit_min": 150,
+      "price": 199
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T18:45",
+      "departure": "2026-12-16T19:00",
+      "transit_min": 150,
+      "price": 199
+    },
+    {
+      "lane": "Coast",
+      "service": "Direct",
+      "cutoff": "2026-12-16T20:45",
+      "departure": "2026-12-16T21:00",
+      "transit_min": 150,
+      "price": 199
+    }
+  ],
+  "changes": [
+    {
+      "station": "Bottling",
+      "servers": 2,
+      "cost": 310
+    }
+  ],
+  "actuals": []
+}

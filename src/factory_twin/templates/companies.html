@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ firm.company }} · Cost of scale · {{ app_name }}</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/companies.css">
+</head>
+<body>
+<a href="#report" class="skip">Skip to company report</a>
+<header><div class="wrap row between">
+  <a href="/" class="brand row"><img width="33" height="33" src="/static/mark.svg" alt="">{{ app_name }}</a>
+  <a href="/" class="small">← Supply chain planner</a>
+</div></header>
+<main class="wrap stack">
+  <div class="row heading">
+    <div>
+      <h1>Cost of scale</h1>
+      <p class="muted">Six companies · Three years of annual reports</p>
+    </div>
+    <div class="row tools">
+      <a href="/companies.csv" download>↓ Source data CSV</a>
+      <a href="/companies/analysis.csv?basis={{ basis }}" download>↓ Analysis CSV</a>
+    </div>
+  </div>
+  <div class="companies">
+    <aside class="card stack">
+      <h2>Change in cost share</h2>
+      <div class="basis" role="group" aria-label="Cost definition">
+        {% for key, label in [('focus','Selected costs'),('paired','Peer comparison')] %}
+        <a href="/companies?company={{ firm.id }}&amp;basis={{ key }}"{% if basis == key %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </div>
+      <p class="small muted">
+        {% if basis == 'focus' %}Each company uses the cost line shown below. Compare changes within each company. The lines cover different expenses.
+        {% else %}Compare food and paper for restaurant chains and cost of sales for the other two pairs. Accounting policies still differ.
+        {% endif %}
+      </p>
+      <div class="chart">
+        <div class="axis small muted"><span>Latest vs prior FY</span><span>Zero</span><span>Basis points</span></div>
+        {% for item in firms %}
+        <a class="choice" href="/companies?company={{ item.id }}&amp;basis={{ basis }}#report"{% if item.id == firm.id %} aria-current="page"{% endif %}>
+          <span>{{ item.company }}</span>
+          <span class="track" aria-hidden="true"><i class="{{ 'lower' if item.change_bp < 0 else 'higher' }}" style="width:{{ '%.3f'|format(item.change_bp|abs / max_change * 50) }}%"></i></span>
+          <strong>{{ '%+.1f'|format(item.change_bp) }} bp</strong>
+          <small>{{ item.selected_scope }}</small>
+        </a>
+        {% endfor %}
+      </div>
+      <p class="small muted">Select a company to inspect its figures. One basis point (bp) is 0.01 percentage points.</p>
+    </aside>
+    <article id="report" class="stack" tabindex="-1">
+      <section class="card result">
+        <div class="row between"><h2>{{ firm.company }}</h2><span class="eyebrow">FY{{ firm.fiscal_year }} vs FY{{ years[-2].fiscal_year }}</span></div>
+        <p>{{ firm.selected_scope }} as a share of {{ firm.sales_scope|lower }}</p>
+        <div class="result-value">{{ '%.2f'|format(firm.cost_share_pct) }}% <span>{{ '%+.1f'|format(firm.change_bp) }} bp</span></div>
+        <div class="heroStats">
+          <div>{{ firm.store_scope }}<strong>{{ '%+.2f'|format(firm.store_growth_pct) }}%</strong></div>
+          <div>Sales growth<strong>{{ '%+.2f'|format(firm.sales_growth_pct) }}%</strong></div>
+          <div>Cost growth<strong>{{ '%+.2f'|format(firm.cost_growth_pct) }}%</strong></div>
+        </div>
+      </section>
+      <section class="card stack">
+        <div class="row between">
+          <h3>Annual figures</h3>
+          <span class="small muted">Amounts in {{ firm.currency }} millions · Year-end counts</span>
+        </div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Annual figures">
+          <table>
+            <thead><tr><th scope="col">Year ending</th>
+              {% for row in years %}<th scope="col">FY{{ row.fiscal_year }}<small>{{ row.period_end }}</small></th>{% endfor %}
+            </tr></thead>
+            <tbody>
+              {% set fields = [('stores',firm.store_scope)] %}
+              {% if firm.company_stores %}{% set fields = fields + [('company_stores','Company-operated restaurants')] %}{% endif %}
+              {% for key, label in fields + [('sales_m',firm.sales_scope),('selected_cost_m',firm.selected_scope)] %}
+              <tr><th scope="row">{{ label }}</th>{% for row in years %}<td>{{ number(row[key]) }}</td>{% endfor %}</tr>
+              {% endfor %}
+              <tr class="share"><th scope="row">Cost share</th>{% for row in years %}<td>{{ '%.2f'|format(row.cost_share_pct) }}%</td>{% endfor %}</tr>
+              <tr><th scope="row">Yearly change</th><td>—</td>{% for row in years[1:] %}<td>{{ '%+.1f'|format(row.change_bp) }} bp</td>{% endfor %}</tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="notice">At the prior year’s cost share, FY{{ firm.fiscal_year }} sales imply {{ firm.currency }} {{ "{:,.2f}".format(firm.static_share_cost_m) }} million in costs. Reported costs were <b>{{ firm.currency }} {{ "{:,.2f}".format(firm.residual_m|abs) }} million {{ 'below' if firm.residual_m < 0 else 'above' }}</b> that benchmark. Prices, product mix and acquisitions can also move the ratio.</div>
+        <p class="sub">{{ notes[0] }}</p>
+        <div><h3>What to test in operations</h3><p class="sub">{{ notes[1] }}</p></div>
+        <div class="sources">
+          <h3>Annual reports</h3>
+          {% for url, (period, pages) in sources.items() %}
+          <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ period }} {{ 'HKEX report' if url.endswith('.pdf') else 'SEC 10-K' }} · {{ pages }}&nbsp;↗</a>
+          {% endfor %}
+        </div>
+      </section>
+      <a class="small back" href="#top">↑ Choose another company</a>
+    </article>
+  </div>
+  <details class="card">
+    <summary>How to read the comparison and downloads</summary>
+    <p>Cost share divides the selected annual cost by the sales line in the table. The chart shows the latest share minus the prior share, multiplied by 10,000. Growth compares each value with its own prior fiscal year. Fiscal years can end in different calendar years.</p>
+    <p>The benchmark holds the prior share fixed at the latest sales level. Actual cost minus that benchmark gives the signed difference in millions. A negative difference alone cannot establish savings from scale. Annual reports do not identify per-case costs, service levels or causal effects. The planner uses separate inputs.</p>
+    <p>Source data includes all 18 observations, original filing links and page references. CNY amounts were converted from thousands to millions. USD amounts were reported in millions. No exchange rate or inflation adjustment was applied. Analysis CSV adds the selected numerator, shares, growth rates and benchmark differences for the current view. Blank cells indicate unavailable or inapplicable measures.</p>
+  </details>
+</main>
+</body>
+</html>

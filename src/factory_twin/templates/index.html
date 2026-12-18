@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} · Production &amp; shipping</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/app.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<a href="#results" class="skip">Skip to results</a>
+<header><nav class="wrap">
+  <a class="brand" href="/"><img src="/static/mark.svg" width="32" height="32" alt="">{{ app_name }}</a>
+  <span class="division">Teaching lab</span>
+  <div class="push actions">
+    <a href="/factory" target="_blank" rel="noopener">Factory only ↗</a>
+    <button data-action="notes" class="plain" data-icon="book">Assumptions</button>
+    <button data-action="import" class="outline" data-icon="import">Import</button>
+    <button data-action="export" class="solid" data-icon="export">Export</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
+</nav></header>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="pick">
+      <select aria-label="Example scenario" id="example">
+        <option value="teaching">Press line</option><option value="shift">Morning surge</option>
+      </select>
+      <span id="summary"></span>
+    </div>
+    <div class="actions">
+      <button data-action="undo" class="plain" data-icon="undo" disabled>Undo</button>
+      <button data-action="reset" class="plain" data-icon="reset">Reset</button>
+      <button data-action="clone" class="plain" data-icon="clone">Clone</button>
+      <button data-action="edit" class="outline" data-icon="edit">Edit scenario</button>
+    </div>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="results">{% include "results.html" %}</div>
+  <footer><span>{{ app_name }} · {{r.model_version}}</span>
+    <span>Simulated rates · Elapsed minutes from shift start · USD</span>
+    <a href="/factory" target="_blank" rel="noopener">Factory only ↗</a>
+    <a href="/api/schema" target="_blank" rel="noopener">JSON schema ↗</a>
+  </footer>
+</main>
+<dialog id="notes">
+  <div class="bar"><h2>Assumptions</h2><button class="plain" data-close>Close ×</button></div>
+  <p>These are fictional orders and simulated US dollar quotes. Enter elapsed minutes from shift start. All deliveries are projections. Nothing is booked.</p>
+  <h3>Production</h3>
+  <p>First in, first out with identical parallel servers and unlimited buffers. Units transfer instantly. Downtime pauses work. Scheduled times override even a faster base rate. The end minute includes completions and excludes new starts. Peak queues measure waiting after dispatch. A queue alone cannot establish the benefit of a change.</p>
+  <h3>Freight and cost</h3>
+  <p>One shipment per complete order after packing, on the first eligible pickup at or after readiness. Delivery at the promise counts. No splitting, shared truck limits, other charges, customs or random delays. The shift limits production only.</p>
+  <p>Compare the unchanged line and each individual change against all combinations of eligible services. The baseline uses the first listed service for each order. Minimize capacity once per run plus freight once per order among plans meeting every promise. Ties use input order. If none qualify, prefer more on time, fewer open, less lateness, then lower known cost. Missing costs stay unknown.</p>
+  <h3>Data handling</h3>
+  <p>The editor keeps data in this tab. The same-origin Python service processes submitted scenarios in memory. It does not save inputs or log request bodies. Use fictional data only. Downloads contain scenario details or identifiers.</p>
+</dialog>
+<dialog id="export">
+  <div class="bar"><h2>Export comparison</h2><button class="plain" data-close>Close ×</button></div>
+  <p>Simulated results for the last successful run.</p>
+  <div class="stack">
+    <button data-download="scenario">Scenario JSON · replay input</button>
+    <button data-download="results">Results JSON · all plans &amp; job traces</button>
+    <button data-download="orders">Orders CSV · one row per shipment</button>
+    <button data-download="costs">Costs CSV · one row per plan</button>
+    <button data-download="memo">Decision memo · open to print</button>
+  </div>
+</dialog>
+<dialog id="editor">
+  <div class="bar"><h2>Edit scenario</h2><button class="plain" data-close>Cancel ×</button></div>
+  <p>Times in minutes, prices in USD cents. Use commas for lists. Changes run separately against the same orders. <a href="/api/schema" target="_blank" rel="noopener">Schema ↗</a></p>
+  <div id="editor-error" role="alert"></div>
+  <div class="editor-body"></div>
+  <div class="bar bottom"><button class="outline" data-action="source">Edit JSON</button>
+    <button class="solid" data-action="apply">Apply &amp; run</button></div>
+</dialog>
+</body></html>

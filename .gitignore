@@ -20,3 +20,7 @@ tesla_fremont_dynamic_report.md
 tesla_fremont_dynamic_history.csv
 tesla_fremont_dynamic_queue_chart.svg
 tesla_fremont_dynamic_dashboard.html
+
+.ruff_cache/
+dist/
+.env

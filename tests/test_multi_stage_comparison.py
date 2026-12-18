@@ -1,4 +1,5 @@
 import pytest
+
 from factory_twin.line import ProductionLine
 from factory_twin.machine import Machine
 from factory_twin.multi_stage_comparison import (
@@ -115,8 +116,10 @@ def test_summary_metrics_are_added_to_rows(sample_scenarios):
     results = compare_multi_stage_scenarios(sample_scenarios)
     baseline = {row["scenario"]: row for row in results}["baseline"]
 
-    assert baseline["largest_final_queue"] == 41
-    assert baseline["largest_max_queue"] == 41
+    assert baseline["largest_final_queue"] == 40
+    assert baseline["largest_max_queue"] == 40
+    assert baseline["in_service"]["press"] == 1
+    assert baseline["total_wip"] == 41
     assert baseline["completion_rate"] == pytest.approx(19 / 60)
     assert baseline["wip_per_completed_part"] == pytest.approx(41 / 19)
 

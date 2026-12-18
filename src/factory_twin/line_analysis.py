@@ -1,9 +1,9 @@
 """High-level analytics and decision helpers for factory production lines."""
 
-from typing import Dict, Any
+from typing import Any
 
 
-def find_queue_bottleneck(metrics: Dict[str, Any]) -> str:
+def find_queue_bottleneck(metrics: dict[str, Any]) -> str:
     """Identify the station/machine with the largest accumulated queue length.
 
     Args:
@@ -31,7 +31,7 @@ def find_queue_bottleneck(metrics: Dict[str, Any]) -> str:
     return max_stage
 
 
-def explain_queue_bottleneck(metrics: Dict[str, Any]) -> str:
+def explain_queue_bottleneck(metrics: dict[str, Any]) -> str:
     """Provide a human-readable explanation of the queue bottleneck.
 
     Args:
@@ -44,10 +44,10 @@ def explain_queue_bottleneck(metrics: Dict[str, Any]) -> str:
     if bottleneck == "none":
         return "No queue bottleneck identified across the line."
 
-    return f"The {bottleneck} is accumulating the largest queue."
+    return f"The {bottleneck} has the largest terminal waiting queue. Test capacity changes to measure their effect."
 
 
-def recommend_line_action(metrics: Dict[str, Any]) -> str:
+def recommend_line_action(metrics: dict[str, Any]) -> str:
     """Generate an actionable recommendation to resolve the queue bottleneck.
 
     Args:
@@ -58,9 +58,11 @@ def recommend_line_action(metrics: Dict[str, Any]) -> str:
     """
     bottleneck = find_queue_bottleneck(metrics)
     if bottleneck == "none":
-        return "Line is operating smoothly with no significant queue accumulation."
+        return (
+            "No terminal queue. Check peak queues and in-service units before drawing conclusions."
+        )
 
     return (
-        f"Improve {bottleneck} capacity, reduce {bottleneck} process time, "
-        f"add parallel {bottleneck} capacity, or reduce arrivals."
+        f"Test whether shorter {bottleneck} process time or parallel {bottleneck} capacity "
+        "improves output with the same releases."
     )

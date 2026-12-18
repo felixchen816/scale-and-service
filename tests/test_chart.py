@@ -1,9 +1,9 @@
 from factory_twin.chart import (
     build_completed_trend_svg,
-    build_stage_queue_svgs,
-    build_total_wip_svg,
     build_queue_trend_chart,
     build_queue_trend_svg,
+    build_stage_queue_svgs,
+    build_total_wip_svg,
     write_queue_trend_svg,
 )
 
@@ -93,3 +93,11 @@ def test_build_completed_trend_svg_uses_completed_history():
 
     assert "Completed parts trend" in svg
     assert "<polyline" in svg
+
+
+def test_wip_chart_includes_in_service_units():
+    svg = build_total_wip_svg(
+        [{"minute": 1, "cut": 12, "press": 3}],
+        in_service_history=[{"minute": 1, "cut": 2, "press": 1}],
+    )
+    assert ">18</text>" in svg

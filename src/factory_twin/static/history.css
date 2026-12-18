@@ -1,0 +1,45 @@
+/* History views share the dispatch controls and tables. */
+#history, #h-results, .h-section, .h-section > *, .h-tools > * { min-width: 0 }
+#h-message:empty { display: none }
+.h-controls, .h-tools, .h-tools .row, .h-page { flex-wrap: wrap }
+.h-controls input, .h-controls select, .h-tools input, .h-tools select { max-width: 100% }
+.h-controls .muted { margin-left: auto }
+.h-metrics > div { min-width: 0; overflow-wrap: anywhere }
+.h-metrics strong { display: block; font-size: clamp(1.05rem, 1.65vw, 1.55rem); line-height: 1.3; margin: .25rem 0 }
+.h-credit a, .h-notes summary { color: #155e62; font-weight: 600 }
+.h-credit, .h-notes { line-height: 1.55; overflow-wrap: anywhere }
+.h-credit, .h-page, .h-notes { margin-top: .8rem }
+.h-section { padding: clamp(14px, 1.5vw, 24px) }
+.h-section .scroll, #h-diff .scroll { max-width: 100%; overflow-x: auto }
+.h-section .link { text-align: left; line-height: 1.35; white-space: normal; max-width: 23ch; overflow-wrap: anywhere }
+.h-section th, .h-section td, #h-diff td { white-space: nowrap }
+.h-section th:first-child, .h-section td:first-child { min-width: 130px; text-align: left }
+.h-section .right, #h-diff .right { text-align: right }
+.h-section .h-tools { margin-bottom: 12px }
+#h-chart .sub { margin: 0 0 12px; line-height: 1.5 }
+.h-bar { display: inline-flex; gap: .65rem; align-items: center; justify-content: space-between; min-width: 118px }
+.h-bar > span { width: clamp(54px, 6vw, 92px); height: 7px; background: #e6eeed; border-radius: 2px; overflow: hidden }
+.h-bar i { display: block; height: 100%; background: #177871 }
+.h-bar.h-slow i { background: #a85b23 }
+.h-notes summary { cursor: pointer; width: fit-content }
+.h-notes { font-size: .86rem; padding-top: .8rem; border-top: 1px solid #dfe6e5 }
+.h-notes li { margin-block: .28rem }
+.h-facts { margin: 0; display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr; align-items: baseline }
+.h-facts > * { padding-block: .72rem; border-top: 1px solid #e3ebe9; margin: 0; overflow-wrap: anywhere }
+.h-facts dd { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600 }
+.h-clear { margin-bottom: .8rem; white-space: normal; overflow-wrap: anywhere }
+#h-diff .scroll { max-height: 40vh; overflow: auto }
+#h-diff th { position: sticky; top: 0; background: #f0f5f4 }
+@media (max-width: 800px) {
+  .h-controls .muted { margin-left: 0; flex-basis: 100% }
+  .h-tools > .row { width: 100% }
+  .h-tools input { flex: 1 1 14rem; min-width: 0 }
+  #history .h-metrics { grid-template-columns: repeat(2, minmax(0,1fr)) }
+}
+@media (max-width: 420px) {
+  .h-controls input { flex: 1 1 10rem; min-width: 0 }
+  #history .h-metrics strong { font-size: 1rem }
+  .h-facts { grid-template-columns: 1fr }
+  .h-facts dt { padding-bottom: .2rem }
+  .h-facts dd { padding-top: 0; border-top: 0; text-align: left }
+}

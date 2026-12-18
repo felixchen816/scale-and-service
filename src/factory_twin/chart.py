@@ -63,7 +63,7 @@ def build_stage_queue_svgs(queue_history):
         return {}
 
     stages = [
-        key for key in queue_history[0].keys()
+        key for key in queue_history[0]
         if key != "minute"
     ]
     return {
@@ -72,7 +72,7 @@ def build_stage_queue_svgs(queue_history):
     }
 
 
-def build_total_wip_svg(queue_history, width=640, height=320):
+def build_total_wip_svg(queue_history, width=640, height=320, in_service_history=None):
     """Build an SVG line chart for total work in process over time."""
     if not queue_history:
         return _empty_svg("No queue history available.", width, height)
@@ -81,6 +81,11 @@ def build_total_wip_svg(queue_history, width=640, height=320):
         sum(value for key, value in row.items() if key != "minute")
         for row in queue_history
     ]
+    if in_service_history:
+        values = [
+            waiting + sum(count for key, count in service.items() if key != "minute")
+            for waiting, service in zip(values, in_service_history, strict=True)
+        ]
     return _build_line_svg(queue_history, values, "Total WIP trend", width, height)
 
 
@@ -138,7 +143,7 @@ def _build_line_svg(history, values, title_text, width, height):
             f'<polyline fill="none" stroke="#2563eb" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="{" ".join(points)}"/>',
             f'<text x="{margin}" y="{height - 12}" font-family="Arial" font-size="12">minute</text>',
             f'<text x="{width - margin - 24}" y="{height - 12}" font-family="Arial" font-size="12">{max_minute}</text>',
-            f'<text x="8" y="{margin}" font-family="Arial" font-size="12">queue</text>',
+            f'<text x="8" y="{margin}" font-family="Arial" font-size="12">units</text>',
             f'<text x="8" y="{height - margin}" font-family="Arial" font-size="12">0</text>',
             f'<text x="8" y="{margin + 14}" font-family="Arial" font-size="12">{_format_axis_value(max_value)}</text>',
             "</svg>",

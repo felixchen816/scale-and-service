@@ -1,0 +1,61 @@
+<section class="panel line" id="inspection" data-id="{{p.id}}">
+  <div class="bar"><h2>Production line</h2>
+    <span class="meta">{{p.id}} · {{run.completed}} completed · {{run.total_wip}} WIP at {{s.minutes}} min</span>
+  </div>
+  <div class="stages" tabindex="0" aria-label="Station statistics">
+    {% for station in s.machines %}
+    {% set name=station.name %}
+    {% set count=run.diff.get(name ~ '.parallel_units',{}).get('after',station.parallel_units) %}
+    {% set duration=run.diff.get(name ~ '.process_time',{}).get('after',station.process_time) %}
+    <div class="stage {{'limit' if name==run.bottleneck_machine}}">
+      <div class="bar"><h3><span class="number">0{{loop.index}}</span> {{name}}</h3>
+        {% if name==run.bottleneck_machine %}<span class="tag">Bottleneck</span>{% endif %}</div>
+      <p>{{count}} × {{duration|minute}} min/unit · {{(60*count/duration)|round(2)|minute}} units/h</p>
+      <div class="stats"><span>Waiting <b>{{run.final_queue_lengths[name]}}</b></span><span>In service <b>{{run.in_service[name]}}</b></span><span>Peak queue <b>{{run.max_queue_lengths[name]}}</b></span></div>
+    </div>
+    {% endfor %}
+  </div>
+  <p>Nominal bottleneck · {{r.runs[0].bottleneck_machine}} → <strong>{{run.bottleneck_machine}}</strong> · {{run.line_capacity_per_hour|round(2)|minute}} units/h theoretical · {{run.throughput_per_hour|round(2)|minute}} units/h realized. Counts at shift end exclude finished jobs.</p>
+  <div class="two details">
+    <div>
+      <h3>Plan {{p.id}} · {{p.label}}</h3>
+      <p>{{p.on_time}}/{{p.order_count}} on time · {{p.open_orders}} open · {{p.late_minutes|minute}} known late min</p>
+      <table><thead><tr><th>Plan charges</th><th>Simulated USD</th></tr></thead>
+      <tbody><tr><td>Capacity · once</td><td>{{p.capacity_cents|money}}</td></tr>
+      {% for item in p.shipments %}
+        <tr><td>{{item.id}} · {{item.service or 'No service'}} · {{item.status}}</td><td>{{item.freight_cents|money}}</td></tr>
+      {% endfor %}
+      <tr><td><strong>Plan total</strong></td><td><strong>{{p.total_cents|money if p.total_cents is not none else 'Unknown'}}</strong></td></tr>
+      </tbody></table>
+      {% if p.extra_cents_per_gain is not none %}<p>{{p.extra_cents_per_gain|money}} per additional on-time order vs {{r.baseline_id}}.</p>{% endif %}
+      {% if p.open_orders %}<p>Open orders have no committed departure. Total cost and their lateness are unknown.</p>{% endif %}
+      {% for item in p.shipments if item.status!='On time' %}<p class="warn">{{item.id}} · {{item.reason}}</p>{% endfor %}
+    </div>
+    <div>
+      <h3>Changes from baseline</h3>
+      {% for key,d in run.diff.items() %}<p>{{key|replace('.parallel_units',' servers')|replace('.process_time',' min per unit')}} · {{d.before|minute}} → {{d.after|minute}}</p>{% else %}<p>Unchanged production.</p>{% endfor %}
+      {% for item in p.shipments %}{% set base=r.plans[0].shipments[loop.index0] %}
+        {% if base.service != item.service %}<p>{{item.id}} · {{base.service}} → {{item.service}}</p>{% endif %}
+      {% endfor %}
+      <p>Same releases, schedules, downtime, promises and shift. Baseline uses the first eligible service listed per order.</p>
+      <details><summary>All baseline inputs</summary><pre>{{s.model_dump()|tojson(indent=2)}}</pre></details>
+    </div>
+  </div>
+  {% if sh %}
+  <div class="bar trace-title"><h3>Unit trace · {{sh.id}}</h3><span class="meta">Elapsed minutes · server in parentheses</span></div>
+  <div class="scroll" tabindex="0" aria-label="Job trace table"><table class="trace">
+    <thead><tr><th>Job</th><th>Release</th>{% for m in s.machines %}<th>{{m.name}}</th>{% endfor %}<th>Finish</th></tr></thead>
+    <tbody>{% for job in run.jobs if job.order_id==sh.id %}
+      <tr><td>{{job.id}}</td><td>{{job.release|minute}}</td>
+      {% for m in s.machines %}{% set step=job.steps[loop.index0] %}
+        <td>{% if step and step.server %}{{step.start|minute}}–{{step.finish|minute}} ({{step.server}}){% elif step %}Waiting{% else %}—{% endif %}</td>
+      {% endfor %}<td>{{job.finish|minute}}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <p>Pack {{order.pack|minute}} min after the last finish. {% if sh.service %}{{sh.service}} pickup minutes · {{services[sh.service].pickups|map('minute')|join(', ') or 'none'}}. Transit {{services[sh.service].transit|minute}} min.{% endif %}</p>
+  <details><summary>Timeline table</summary>
+    <div class="scroll"><table><thead><tr><th>Release</th><th>Finished</th><th>Packed</th><th>Departure</th><th>Arrival</th><th>Promise</th><th>Late min</th></tr></thead>
+    <tbody><tr>{% for t in (order.release,sh.finish,sh.ready,sh.pickup,sh.arrival,sh.promise,sh.late_minutes) %}<td>{{t|minute}}</td>{% endfor %}</tr></tbody></table></div>
+  </details>
+  {% endif %}
+</section>

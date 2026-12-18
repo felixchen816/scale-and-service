@@ -107,3 +107,27 @@ def test_write_time_series_to_csv_combines_queue_and_completed_history(tmp_path)
     assert reader.fieldnames == ["minute", "cutter", "press", "completed"]
     assert rows[1]["press"] == "2"
     assert rows[1]["completed"] == "1"
+
+
+def test_csv_sanitizes_text_and_keeps_numeric_cells(tmp_path):
+    path = tmp_path / "cells.csv"
+    write_rows_to_csv([{"=header": "  @command", "a": -22}], path)
+    with path.open(newline="") as f:
+        assert list(csv.reader(f)) == [["'=header", "a"], ["'  @command", "-22"]]
+
+
+def test_csv_separates_released_units_rate_and_busy_units(tmp_path):
+    path = tmp_path / "history.csv"
+    write_time_series_to_csv(
+        [{"minute": 1, "press": 2}],
+        [{"minute": 1, "completed": 1}],
+        path,
+        [{"minute": 1, "arrivals": 1.5, "cumulative_arrivals": 4, "released": 2}],
+        [{"minute": 1, "press": 1}],
+    )
+    with path.open(newline="") as f:
+        row = next(csv.DictReader(f))
+    assert row["arrivals"] == "1.5"
+    assert row["released"] == "2"
+    assert row["in_service:press"] == "1"
+    assert row["press"] == "2"

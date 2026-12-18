@@ -4,7 +4,7 @@ from factory_twin.scenario import Scenario
 
 def simulate_line(minutes, arrival_rate, process_time):
     """
-    Simulate a one-machine production line.
+    Legacy v1 classroom model. A modulo service slot can occur at minute zero.
 
     Args:
         minutes: Number of minutes to simulate.
@@ -48,6 +48,7 @@ def simulate_line(minutes, arrival_rate, process_time):
     queue_growth_rate = queue - initial_queue
 
     metrics = {
+        "model_version": "legacy-slot-1.0",
         "completed": completed,
         "throughput_per_hour": throughput_per_hour,
         "demand_per_hour": demand_per_hour,

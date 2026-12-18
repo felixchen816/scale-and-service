@@ -125,6 +125,7 @@ def test_load_multi_stage_scenarios_loads_process_time_schedule(tmp_path):
             [
                 {
                     "name": "paint slowdown",
+                    "minutes": 120,
                     "machines": [
                         {
                             "name": "paint",
@@ -518,3 +519,39 @@ def test_load_multi_stage_scenarios_rejects_negative_improvement_value(tmp_path)
         match="improvement value completed_part must be non-negative",
     ):
         load_multi_stage_scenarios(config_path)
+
+
+@pytest.mark.parametrize("extra", [
+    {"minutes": 2.5},
+    {"arrival_schedule": [{"start": 60, "end": 61, "value": 1}]},
+    {"minutes": 100_001},
+    {"arrival_rate": float("nan")},
+    {"arrival_rate": float("inf")},
+    {"arrival_rate": 100_001},
+    {"orders": [{"id": "order"}]},
+    {"machines": [{"name": "minute", "process_time": 1}]},
+    {"machines": [{"name": "press", "process_time": 1}] * 2},
+    {"machines": [{"name": "=42", "process_time": 1}]},
+    {"machines": [{"name": "<script>", "process_time": 1}]},
+    {"arrival_schedule": [{"start": 2, "end": 5, "value": 2}, {"start": 3, "end": 8, "value": 1}]},
+    {"__proto__": {}},
+])
+def test_load_rejects_ambiguous_or_expensive_inputs(tmp_path, extra):
+    config = {"name": "line", "machines": [{"name": "press", "process_time": 1}], **extra}
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps([config]))
+    with pytest.raises(ValueError):
+        load_multi_stage_scenarios(path)
+
+
+def test_load_checks_duplicate_keys_and_limits(tmp_path):
+    path = tmp_path / "input.json"
+    for content, reason in [
+        ('[{"name":"a", "name":"b"}]', "duplicate"),
+        (" " * (256 * 1024 + 1), "256 KiB"),
+        (json.dumps([{}] * 33), "32 scenarios"),
+        ('[{"arrival_rate":0.0000000000000000001}]', "precision"),
+    ]:
+        path.write_text(content)
+        with pytest.raises(ValueError, match=reason):
+            load_multi_stage_scenarios(path)

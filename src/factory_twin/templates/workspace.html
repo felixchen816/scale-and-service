@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supply chain · {{ app_name }}</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <link rel="stylesheet" href="/static/history.css">
+  <link rel="stylesheet" href="/static/schedule.css">
+  <link rel="stylesheet" href="/static/network.css">
+  <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to workspace</a>
+<header><div class="wrap row">
+  <a href="/" class="brand row"><img width="33" height="33" src="/static/mark.svg" alt="">{{ app_name }}</a>
+  <nav aria-label="Workspace">
+    <button data-view="network" aria-current="page">Supply chain</button>
+    <button data-view="dispatch">Factory dispatch</button>
+    <button data-view="production">Production history</button>
+    <button data-view="deliveries">Delivery history</button>
+  </nav>
+  <div class="row switch"><a href="/companies" target="_blank" rel="noopener">Company data ↗</a><a href="/lab">Teaching lab ↗</a><a href="/factory">Factory only ↗</a></div>
+</div></header>
+<main id="workspace" class="wrap" tabindex="-1">
+  <section id="network" class="stack"><div><h1>Store replenishment</h1><p>Comparing production, stock and freight across the network…</p></div></section>
+  <div id="dispatch" class="stack" hidden>
+    <div class="row heading">
+      <div><h1>Dispatch plan</h1><div id="context" class="row small muted"></div></div>
+      <div class="row tools">
+        <button id="undo" disabled>↶ Undo</button>
+        <button id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Export</button>
+        <button id="edit" class="primary">Import or edit data</button>
+      </div>
+    </div>
+    <div id="banner" role="status" hidden></div>
+    <div class="overview">
+      <section id="decision" class="card hero" aria-live="polite">
+        <span class="eyebrow">Simulated orders · Best among tested plans</span>
+        <h2>{{ best.label }}</h2><p>{{ best.on_time }} of {{ count }} on time · {{ best.total_cents|money }}</p>
+      </section>
+      <section class="card matrix"><div class="row between"><h2>Compare plans</h2><button class="link small" id="method">How it works</button></div>
+        <div class="scroll"><table><thead><tr><th>Plan</th><th>On time</th><th>Open</th><th>Charge</th></tr></thead><tbody id="matrix"></tbody></table></div>
+        <div id="price" class="small"></div>
+      </section>
+    </div>
+    <div class="card row controls">
+      <form class="row" id="quick"><label for="buffer">Cutoff buffer</label><input id="buffer" inputmode="decimal" required><span class="muted">min</span><button>Rerun</button></form>
+      <div id="changeLine" class="small"></div>
+      <button id="rates" class="link small">Review historical rates →</button>
+    </div>
+    <section class="card queue">
+      <div class="row between"><h2>Order desk <span class="muted" id="total"></span></h2>
+        <div class="row"><input type="search" placeholder="Find order, SKU or lane" aria-label="Find order, SKU or lane" id="find">
+          <select aria-label="Sort orders" id="sort"><option value="priority">Action first</option><option value="cutoff">Earliest cutoff</option><option value="slack">Least margin</option><option value="id">Order ID</option></select>
+        </div>
+      </div>
+      <div id="filters" class="row"></div>
+      <div class="scroll"><table><thead><tr><th>Order / units</th><th>Lane / service</th><th>Packed</th><th>Cutoff / margin</th><th>Arrival / due</th><th>Forecast</th><th>Next action</th><th>Freight</th></tr></thead><tbody id="orders"></tbody></table></div>
+      <div class="row between small muted" id="pager"></div>
+    </section>
+    <section id="gantt" class="card"></section>
+    <section id="load" class="card stack"></section>
+    <section id="observed" class="card stack"></section>
+    <div id="scope" class="small sub"></div>
+  </div>
+  <section id="history" class="stack" hidden></section>
+  <noscript>Enable JavaScript to run plans and explore historical records.</noscript>
+</main>
+<footer class="wrap row between small muted"><span>{{ app_name }} · 3.0</span><span>Processed on this server in memory. Download your work before leaving.</span></footer>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="row between cap"><h2 id="detailTitle"></h2><button data-close aria-label="Close">✕</button></div><div class="stack pad" id="detailBody"></div></dialog>
+<dialog id="editor" aria-labelledby="editorTitle"><div class="row between cap"><h2 id="editorTitle">Planning data</h2><button data-close aria-label="Close editor">✕</button></div><div id="draft" class="stack pad"></div><div class="row between cap bottom"><div id="draftState" class="small muted"></div><button id="run" class="primary">Validate &amp; run plan</button></div></dialog>
+<dialog id="networkEditor" aria-labelledby="netTitle"><div class="row between cap"><h2 id="netTitle">Network data</h2><button data-close aria-label="Close network editor">✕</button></div><div class="stack pad" id="networkDraft"></div><div class="row between cap bottom"><div class="small muted" id="netHint">Review edits before running.</div><button id="netRun" class="primary">Run network</button></div></dialog>
+<dialog id="mapping" aria-labelledby="mapTitle"><div class="row between cap"><h2 id="mapTitle"></h2><button data-close aria-label="Close mapping">✕</button></div><div id="mapBody" class="stack pad"></div></dialog>
+<div id="progress" role="status" hidden>Processing…</div>
+<div id="toast" role="status" hidden></div>
+<script id="initial" type="application/json">{{ initial|tojson }}</script>
+</body></html>

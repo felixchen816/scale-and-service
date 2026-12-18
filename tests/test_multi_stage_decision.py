@@ -3,7 +3,7 @@ import pytest
 from factory_twin.multi_stage_decision import choose_best_multi_stage_scenario
 
 
-def test_choose_best_multi_stage_scenario_prefers_highest_completion_rate():
+def test_choose_best_multi_stage_scenario_does_not_reward_demand_disappearing():
     rows = [
         {
             "scenario": "more completed lower rate",
@@ -23,10 +23,10 @@ def test_choose_best_multi_stage_scenario_prefers_highest_completion_rate():
 
     best = choose_best_multi_stage_scenario(rows)
 
-    assert best["scenario"] == "fewer completed higher rate"
+    assert best["scenario"] == "more completed lower rate"
 
 
-def test_choose_best_multi_stage_scenario_uses_completed_as_first_tie_breaker():
+def test_choose_best_multi_stage_scenario_prefers_more_completed():
     rows = [
         {
             "scenario": "fewer completed",
@@ -49,7 +49,7 @@ def test_choose_best_multi_stage_scenario_uses_completed_as_first_tie_breaker():
     assert best["scenario"] == "more completed"
 
 
-def test_choose_best_multi_stage_scenario_uses_lower_wip_as_second_tie_breaker():
+def test_choose_best_multi_stage_scenario_uses_lower_wip_as_first_tie_breaker():
     rows = [
         {
             "scenario": "high wip",
