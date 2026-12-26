@@ -22,7 +22,7 @@ Open `factory_dashboard.html` in the output directory. With no flags the CLI sti
 
 ## Regression evidence and limits
 
-At revision `078f9c7eea2fae77129c40e5e3b64681a493fb66` the checkout was clean. There were no repository-specific agent instructions. Pytest used `src` and `pytest<8.4`, with no declared Python minimum. An isolated CPython 3.12.15 environment with pytest 8.3.5 passed all 108 original tests, the CLI and the verifier. The original CLI selected lower demand on completion fraction and reported 41 press units in queue for the baseline.
+At revision `078f9c7eea2fae77129c40e5e3b64681a493fb66` the checkout was clean. Pytest used `src` and `pytest<8.4`, with no declared Python minimum. An isolated CPython 3.12.15 environment with pytest 8.3.5 passed all 108 original tests, the CLI and the verifier. The original CLI selected lower demand on completion fraction and reported 41 press units in queue for the baseline.
 
 Before the fixes, the five initial [matched-input regressions](../tests/test_matched_options.py) failed. In the 32-minute surge fixture the baseline has a zero default rate. Dropping its schedule made the faster trial complete zero units versus 11 under a direct replay in the old engine. The copied machines also lost their slowdown windows. The tests now compare every changed input and replayed output, verify identical no-change runs and prevent unmatched experiments from winning.
 
